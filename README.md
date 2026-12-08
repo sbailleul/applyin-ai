@@ -66,3 +66,4 @@ Built and tried with a French LinkedIn account and `google/gemma-4-12b`.
 
 [MIT](LICENSE). Technology logos come from [Simple Icons](https://simpleicons.org) (CC0); the
 trademarks belong to their owners. LinkedIn and Indeed are trademarks of their respective owners.
+The icon evokes the LinkedIn logo: that mark is not covered by the MIT licence.
