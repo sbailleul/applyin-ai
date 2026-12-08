@@ -104,7 +104,7 @@ export const PROMPTS = {
     'No skill, duty, technology, duration or figure that is not in the profile. Proceed as follows. ' +
     "headline: reuse the offer's job title if it matches the candidate's experience. " +
     'summary: rewrite it in two or three sentences focused on what the offer asks for and the profile proves. ' +
-    'skills: the skills of the profile, copied exactly, those the offer mentions first. ' +
+    'skills: every skill of the profile, copied exactly, ordered from the most relevant to the offer to the least. ' +
     'experiences: reuse the ids of the profile; in each one, put the bullets relevant to the offer first. ' +
     'Write headline, summary and bullets in the language of the offer. ' +
     UNTRUSTED,

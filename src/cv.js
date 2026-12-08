@@ -3,20 +3,49 @@ import { buildPdf } from './pdf.js';
 import { t } from './i18n.js';
 import { localizeDate, titlesFor } from './titles.js';
 
+/** Whether the offer names a skill: "React.js" is found as "React", "Java" is not found in "JavaScript". */
+function mentions(text, skill) {
+  const names = [skill, skill.replace(/\s*\(.*?\)/g, ''), skill.match(/\((.+?)\)/)?.[1], skill.replace(/\.js$/i, '')];
+  return names.some((name) => {
+    const wanted = name?.trim();
+    if (!wanted) return false;
+    const escaped = wanted.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // One or two letters ("C", "R", "Go") are only recognised with the same capitals.
+    const short = wanted.length <= 2;
+    return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}+#${short ? "'’" : ''}])`, short ? 'u' : 'iu').test(text);
+  });
+}
+
 /**
- * The model only provides rewording. Identity, employers, job titles, dates and education
- * always come from the profile, and no unknown skill is accepted.
+ * The skills of the profile, most relevant to the offer first: those the offer names, then the others,
+ * each group in the order proposed by the model. Skills the model forgot come last; unknown ones are ignored.
  */
-export function mergeTailored(profile, tailored) {
-  const known = new Map((profile.skills ?? []).map((s) => [s.trim().toLowerCase(), s]));
-  const skills = [...new Set(tailored.skills.map((s) => known.get(s.trim().toLowerCase())).filter(Boolean))];
+export function orderSkills(skills, ranked, offer = {}) {
+  const key = (skill) => skill.trim().toLowerCase();
+  const position = new Map();
+  ranked.forEach((skill, i) => { if (!position.has(key(skill))) position.set(key(skill), i); });
+  const text = `${offer.title ?? ''}\n${offer.description ?? ''}`;
+  const entries = skills.map((skill) => ({ skill, named: mentions(text, skill), at: position.get(key(skill)) ?? ranked.length }));
+  return entries.sort((a, b) => b.named - a.named || a.at - b.at).map((e) => e.skill);
+}
+
+export const DEFAULT_MAX_SKILLS = 6;
+
+/** The first `count` skills; all of them when the user emptied the setting (0). */
+export const shownSkills = (skills = [], count = DEFAULT_MAX_SKILLS) => (count > 0 ? skills.slice(0, count) : skills);
+
+/**
+ * The model only provides rewording and an order for the skills. Identity, employers, job titles,
+ * dates and education always come from the profile, and no unknown skill is accepted.
+ */
+export function mergeTailored(profile, tailored, offer, maxSkills) {
   const rewritten = new Map(tailored.experiences.map((e) => [e.id, e.bullets]));
   return {
     ...profile,
     language: tailored.language,
     headline: tailored.headline || profile.headline,
     summary: tailored.summary || profile.summary,
-    skills: skills.length ? skills : profile.skills,
+    skills: shownSkills(orderSkills(profile.skills ?? [], tailored.skills, offer), maxSkills),
     // Every experience is kept, in the original order.
     experiences: (profile.experiences ?? []).map((exp, id) => ({
       ...exp,

@@ -1,4 +1,5 @@
 import { localize, t } from '../i18n.js';
+import { DEFAULT_MAX_SKILLS, shownSkills } from '../cv.js';
 import { buildPdf, DEFAULT_DESIGN, DESIGNS } from '../pdf.js';
 import { BOOST_LEVELS, experienceId, skillId } from '../score.js';
 
@@ -15,7 +16,7 @@ const EMPTY_PROFILE = {
   languages: [],
 };
 
-const stored = await chrome.storage.local.get(['model', 'autoScore', 'profile', 'history', 'design', 'boosts']);
+const stored = await chrome.storage.local.get(['model', 'autoScore', 'profile', 'history', 'design', 'boosts', 'maxSkills']);
 if (stored.model) $('model').add(new Option(stored.model));
 $('autoScore').checked = stored.autoScore ?? true;
 $('profile').value = JSON.stringify(stored.profile ?? EMPTY_PROFILE, null, 2);
@@ -133,6 +134,16 @@ for (const id of Object.keys(DESIGNS)) {
   $('designs').append(card);
 }
 
+let maxSkills = stored.maxSkills ?? DEFAULT_MAX_SKILLS;
+$('maxSkills').value = maxSkills || '';
+$('maxSkills').addEventListener('change', async () => {
+  // Empty, zero or nonsense: every skill is shown.
+  maxSkills = Math.max(0, Math.floor(Number($('maxSkills').value)) || 0);
+  $('maxSkills').value = maxSkills || '';
+  await chrome.storage.local.set({ maxSkills });
+  say(t('maxSkillsSaved'));
+});
+
 $('preview').addEventListener('click', () => {
   let profile;
   try {
@@ -141,7 +152,7 @@ $('preview').addEventListener('click', () => {
     say(t('previewFailed', error.message));
     return;
   }
-  const bytes = Uint8Array.from(buildPdf({ ...profile, language: t('locale') }, design), (c) => c.charCodeAt(0));
+  const bytes = Uint8Array.from(buildPdf({ ...profile, skills: shownSkills(profile.skills, maxSkills), language: t('locale') }, design), (c) => c.charCodeAt(0));
   window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })));
 });
 

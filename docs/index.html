@@ -39,7 +39,7 @@
     <nav>
       <a href="#install">Install</a><a href="#profile">Your profile</a><a href="#apply">Apply</a>
       <a href="#score">Score</a><a href="#jobs">Recent jobs</a><a href="#cv">CV designs</a><a href="#languages">Languages</a>
-      <a href="#privacy">Privacy</a><a href="#limits">Limits</a><a href="#dev">Development</a>
+      <a href="#privacy">Privacy</a><a href="#trouble">Troubleshooting</a><a href="#limits">Limits</a><a href="#dev">Development</a>
     </nav>
   </header>
 
@@ -62,7 +62,10 @@
         It listens on <code>127.0.0.1:1234</code>. Leave CORS disabled.</li>
     </ol>
     <p>Tried with <code>google/gemma-4-12b</code> on a Radeon RX 9070: about 10 s for a score and 20 s for a
-      tailored CV.</p>
+      tailored CV. A translated CV takes longer.</p>
+    <p>To update, get the latest code, then press the reload button of the extension in
+      <code>chrome://extensions</code> and reload the open job pages. Your profile and settings are kept.</p>
+    <pre><code>git pull</code></pre>
 
     <h2 id="profile">Your profile</h2>
     <p>Click the extension icon and import your profile in one of two ways:</p>
@@ -72,7 +75,17 @@
       <li><strong>Pasted text</strong> of your CV.</li>
     </ul>
     <p>Check the result and press <strong>Save</strong>. This profile is the only source of the generated CVs.
-      The phone number is often missing from an import.</p>
+      It is shown as editable JSON; first name, last name and email are required. The phone number is often missing
+      from an import, and a new import keeps the contact details you already typed.</p>
+    <p>The same settings page lets you:</p>
+    <ul>
+      <li>choose which LM Studio model to use;</li>
+      <li>turn off the automatic score when an offer opens;</li>
+      <li>pick a <a href="#cv">CV design</a> and preview it with your profile;</li>
+      <li>set how many <a href="#skills">skills</a> the CV shows;</li>
+      <li>set the <a href="#score">weight of each experience and skill</a>;</li>
+      <li>see the applications sent through the extension.</li>
+    </ul>
 
     <h2 id="apply">Apply to an offer</h2>
     <ol>
@@ -82,12 +95,27 @@
         attached. Screening questions and “Next” buttons are yours.</li>
       <li>At the last step, <strong>Send the application</strong> sends it. Nothing is sent without that click.</li>
     </ol>
+    <p>While you fill in the form:</p>
+    <ul>
+      <li>the send button is only offered when the tailored CV is the one selected by the site;</li>
+      <li>the panel warns you if “Follow the company” is ticked;</li>
+      <li><strong>Stop filling in</strong> ends the assistance. It also ends by itself after 30 minutes.</li>
+    </ul>
     <p>When an offer sends you to the employer's site, the PDF is downloaded instead.</p>
     <img src="images/panel-cv.png" alt="The panel listing the changes made to the CV, followed by its text">
-    <p><strong>What may change in the CV:</strong> the headline, the summary, the experience bullets and the order
-      of skills. Name, employers, job titles, dates and education come from your profile, and a skill that is not
-      in your profile is discarded. When the offer is in another language, the CV is also
+    <p><strong>What may change in the CV:</strong> the headline, the summary, the experience bullets and which
+      <a href="#skills">skills</a> are shown, in what order. Name, employers, job titles, dates and education come
+      from your profile, and a skill that is not in your profile is never added. When the offer is in another language, the CV is also
       <a href="#languages">translated</a>. Reworded text still needs proofreading: a model can exaggerate.</p>
+
+    <h3 id="skills">Skills shown in the CV</h3>
+    <p>A tailored CV shows <strong>6 skills</strong> by default. Change the number in the settings, or empty the field
+      to show them all. They are ordered from the most to the least relevant to the offer:</p>
+    <ol>
+      <li>first the skills of your profile that the offer names;</li>
+      <li>then the others, as ranked by the model.</li>
+    </ol>
+    <p>The skills left out are listed under “Changes”. The score always uses your whole list.</p>
 
     <h2 id="score">How the score works</h2>
     <p>The model rates parts of your profile separately; the code does the weighting.</p>
@@ -113,26 +141,31 @@
       list (three pages at most), opens the offers you have not seen (20 at most) and the local model summarises
       them.</p>
     <img src="images/jobs.png" alt="List of two fictional offers with score, pay and summary">
+    <ul>
+      <li>An offer counts as seen if you opened it while the extension was active, if the site marks it viewed or
+        applied, or if it was already summarised. Seen offers are not read again, even after
+        <strong>Remove</strong> or <strong>Clear the list</strong>.</li>
+      <li>By default offers are ranked 70% on match and 30% on pay. An offer without a salary is neither favoured
+        nor penalised. You can also sort by match or pay alone.</li>
+      <li>Pay comes from the site's card or from a passage of the offer quoted word for word. Monthly, daily and
+        hourly amounts are roughly converted to a year.</li>
+      <li><strong>Apply to the selection</strong> opens the ticked offers one at a time and tailors the CV.
+        Proofreading, the employer's questions and sending stay yours.</li>
+    </ul>
+
     <h3>LinkedIn filters</h3>
     <p>The filters of LinkedIn's “All filters” panel are available on this page and remembered:</p>
     <ul>
       <li>date posted: 24 hours, 7 days, 30 days or any time;</li>
       <li>Easy Apply, under 10 applicants, in your network, verified;</li>
       <li>workplace type, experience level and job type;</li>
-      <li>companies, typed by name. The extension picks each one in LinkedIn's own panel and tells you which
-        company it matched; if none is found, the search stops.</li>
+      <li>companies, typed by name and separated by commas. The extension picks each one in LinkedIn's own panel
+        and tells you which company it matched; if none is found, the search stops.</li>
     </ul>
     <img src="images/filters.png" alt="The recent jobs page with the LinkedIn filters open">
     <p>The topic suggestions LinkedIn adds for a given search (“Full-stack”, “Fintech”…) and the search radius are
-      not reproduced. With Indeed, only the date applies.</p>
-    <ul>
-      <li>By default offers are ranked 70% on match and 30% on pay. An offer without a salary is neither favoured
-        nor penalised.</li>
-      <li>Pay comes from the site's card or from a passage of the offer quoted word for word. Monthly, daily and
-        hourly amounts are roughly converted to a year.</li>
-      <li><strong>Apply to the selection</strong> opens the ticked offers one at a time and tailors the CV.
-        Proofreading, the employer's questions and sending stay yours.</li>
-    </ul>
+      not reproduced. The location is added to the search keywords. When LinkedIn finds no exact match and shows
+      similar offers, the page says so. With Indeed, only the date applies.</p>
 
     <h2 id="cv">CV designs</h2>
     <p>Modern (default), classic, sidebar and editorial. Known technologies get their logo, drawn as vectors; the
@@ -165,13 +198,29 @@
       <li>No server, no account, no analytics.</li>
     </ul>
 
+    <h2 id="trouble">Troubleshooting</h2>
+    <table>
+      <tr><th>What you see</th><th>What to do</th></tr>
+      <tr><td>LM Studio is not responding</td><td>Start its server: <em>Developer</em> tab, or
+        <code>lms server start</code>.</td></tr>
+      <tr><td>No text model in LM Studio</td><td>Download one in the <em>Discover</em> tab.</td></tr>
+      <tr><td>Incomplete or unreadable answer from the model</td><td>Try again, or pick another model in the
+        settings.</td></tr>
+      <tr><td>No panel on an offer</td><td>Reload the page, in particular after installing or updating the
+        extension.</td></tr>
+      <tr><td>Could not read the list</td><td>The tab stays open: check that you are signed in and answer any
+        verification the site asks for, then search again.</td></tr>
+      <tr><td>Could not set the company filter</td><td>LinkedIn's panel may have changed. Empty the companies field
+        to search without it.</td></tr>
+    </table>
+
     <h2 id="limits">Limits</h2>
     <ul>
       <li>LinkedIn and Indeed forbid automated reading of their pages. Keep to occasional searches. Offers read by
         the extension show as viewed on the site.</li>
       <li>A local model is less reliable than a large online one: treat scores as approximate.</li>
-      <li>Checked on the real LinkedIn site (French interface, December 2026), read only: offers, result lists and
-        the pages of an Easy Apply form. <strong>Not checked on the real sites</strong>: uploading the CV, sending
+      <li>Checked on the real LinkedIn site (French interface, December 2026), read only: offers, result lists,
+        search filters, company selection and the pages of an Easy Apply form. <strong>Not checked on the real sites</strong>: uploading the CV, sending
         an application, and anything on Indeed.</li>
       <li>Job site labels are recognised in French and English only. Pay is read in euros only. Indeed searches use
         <code>fr.indeed.com</code>.</li>
@@ -187,14 +236,18 @@
       <tr><td><code>src/score.js</code>, <code>src/ranking.js</code></td><td>Weighting, pay and ranking</td></tr>
       <tr><td><code>src/filters.js</code></td><td>LinkedIn filter codes and search addresses</td></tr>
       <tr><td><code>src/cv.js</code>, <code>src/pdf.js</code></td><td>Merge with the profile, own PDF generator</td></tr>
+      <tr><td><code>src/titles.js</code></td><td>CV section titles and dates per language</td></tr>
+      <tr><td><code>src/linkedin.js</code></td><td>Profile import</td></tr>
       <tr><td><code>src/content/</code></td><td>Reading offers (<code>extract.js</code>), filling forms
-        (<code>apply.js</code>), panel (<code>overlay.js</code>)</td></tr>
+        (<code>apply.js</code>), panel (<code>overlay.js</code>), result lists (<code>list.js</code>), profile pages
+        (<code>profile.js</code>)</td></tr>
       <tr><td><code>src/jobs/</code>, <code>src/options/</code></td><td>Extension pages</td></tr>
-      <tr><td><code>_locales/</code></td><td>Interface texts, one file per language</td></tr>
+      <tr><td><code>_locales/</code>, <code>src/i18n.js</code></td><td>Interface texts, one file per language</td></tr>
       <tr><td><code>scripts/generate-logos.py</code></td><td>Rebuilds <code>src/logos.js</code> from the Simple
         Icons set</td></tr>
     </table>
-    <p>The end-to-end test drives a real Chromium against fake French job pages and a fake LM Studio:</p>
+    <p>The end-to-end test needs Python 3 and Chromium. It drives the browser against fake French job pages and a
+      fake LM Studio, in English and French, so it says nothing about the quality of a model:</p>
     <pre><code>python3 test/e2e.py</code></pre>
   </main>
 

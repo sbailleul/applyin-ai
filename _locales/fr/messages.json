@@ -45,7 +45,7 @@
     "message": "Résumé réécrit"
   },
   "changeSkillsRemoved": {
-    "message": "Compétences retirées : $1"
+    "message": "Compétences non affichées : $1"
   },
   "changeSkillsReordered": {
     "message": "Compétences réordonnées"
@@ -553,5 +553,14 @@
   },
   "similarResults": {
     "message": "LinkedIn n’a pas trouvé de correspondance exacte et a montré des offres proches."
+  },
+  "maxSkills": {
+    "message": "Nombre de compétences affichées dans le CV, les plus pertinentes pour l’offre d’abord"
+  },
+  "allSkills": {
+    "message": "Toutes"
+  },
+  "maxSkillsSaved": {
+    "message": "Nombre de compétences enregistré."
   }
 }

@@ -19,7 +19,7 @@ free model served by [LM Studio](https://lmstudio.ai): no API key, no subscripti
 - **Match score** on the offer page, with strengths and gaps. Your last three experiences count for
   70%, and you can boost or penalise any experience or skill.
 - **Tailored CV** entirely in the language of the offer, shown in full for you to proofread, in four
-  designs.
+  designs. It shows the skills most relevant to the offer (6 by default).
 - **Assisted application**: contact fields filled, PDF attached. You answer the questions and you
   press send.
 - **Recent jobs**: reads new offers, summarises them and ranks them by match and pay, with the
@@ -38,6 +38,10 @@ free model served by [LM Studio](https://lmstudio.ai): no API key, no subscripti
 5. Click the extension icon, import your profile (your LinkedIn profile address, or pasted CV text),
    check it and **Save**. Then open or reload a job offer.
 
+To update: `git pull`, reload the extension in `chrome://extensions`, then reload the job pages.
+Usage, languages and troubleshooting are covered in the
+[documentation](https://sbailleul.github.io/applyin-ai/).
+
 ## Dependencies
 
 Only one at run time: **LM Studio**, on the same machine. No package to install, no build step, no
@@ -55,8 +59,8 @@ The job pages and LM Studio are faked, so the test says nothing about the qualit
 
 Built and tried with a French LinkedIn account and `google/gemma-4-12b`.
 
-- Checked on the real site (December 2026), read only: LinkedIn offers, result lists and the pages
-  of an Easy Apply form.
+- Checked on the real site (December 2026), read only: LinkedIn offers, result lists, search
+  filters, company selection and the pages of an Easy Apply form.
 - **Not checked on the real sites**: uploading the CV, sending an application, and anything on
   Indeed (blocked by an anti-bot check).
 - Job site labels are recognised in French and English only. Pay is read in euros only. Indeed searches

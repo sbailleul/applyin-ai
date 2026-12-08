@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { askModel, listModels, PROMPTS, SCHEMAS } from './llm.js';
-import { describeChanges, mergeTailored, renderCv, translatable, translateCv } from './cv.js';
+import { DEFAULT_MAX_SKILLS, describeChanges, mergeTailored, renderCv, translatable, translateCv } from './cv.js';
 import { readProfile } from './linkedin.js';
 import { evidenceOf, partsOf, splitRecent, weightedScore } from './score.js';
 
@@ -31,9 +31,9 @@ async function markSeen(key) {
 }
 
 async function settings() {
-  const { model, profile, design, boosts, autoScore = true } =
-    await chrome.storage.local.get(['model', 'profile', 'design', 'boosts', 'autoScore']);
-  return { model, profile, design, boosts, autoScore };
+  const { model, profile, design, boosts, maxSkills = DEFAULT_MAX_SKILLS, autoScore = true } =
+    await chrome.storage.local.get(['model', 'profile', 'design', 'boosts', 'maxSkills', 'autoScore']);
+  return { model, profile, design, boosts, maxSkills, autoScore };
 }
 
 async function requireSetup() {
@@ -137,12 +137,12 @@ const handlers = {
   },
 
   async tailor({ job }) {
-    const { model, profile, design } = await requireSetup();
+    const { model, profile, design, maxSkills } = await requireSetup();
     const tailored = await askModel({
       model, system: PROMPTS.tailor, schema: SCHEMAS.tailor,
       content: `${profileText(profile)}\n\n${jobText(job)}`,
     });
-    let cv = mergeTailored(profile, tailored);
+    let cv = mergeTailored(profile, tailored, job, maxSkills);
     if (tailored.language !== tailored.profileLanguage) cv = await translate(model, cv);
     return { ...renderCv(cv, design), changes: describeChanges(profile, cv) };
   },

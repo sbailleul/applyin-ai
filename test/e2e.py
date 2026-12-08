@@ -308,7 +308,7 @@ def check_site(browser, worker, url, shot_prefix):
     preview = browser.panel_text(page)
     assert "API Rust" in preview and "ACME" in preview
     assert "COMPÉTENCES" in preview and "EXPÉRIENCE" in preview, "CV titles not in the offer language"
-    for change in ["Headline: “Développeuse Rust”", "Summary rewritten", "Skills removed: Docker",
+    for change in ["Headline: “Développeuse Rust”", "Summary rewritten", "Skills not shown: Docker",
                    "Skills reordered", "Bullets reworded: Développeuse — ACME"]:
         assert change in preview, change
     assert "PostgreSQL, Rust" in preview and "Rust, Kubernetes" not in preview, "made-up skill not filtered"
@@ -474,7 +474,25 @@ def check_french(browser_class):
         assert (job["title"], job["company"], job["start"], job["end"]) == ("Developer", "ACME", "March 2021", "present"), job
         assert cv["skills"] == ["Project management", "Rust"] and cv["languages"] == ["English"], cv
         assert cv["education"][0]["degree"] == "MSc Computer Science" and cv["education"][0]["school"] == "Université de Lyon"
-        assert "Traduit : Développeuse → Developer" in changes and not any("retirées" in c for c in changes), changes
+        assert "Traduit : Développeuse → Developer" in changes and not any("non affichées" in c for c in changes), changes
+        # Skills: those named by the offer first, then the order of the model, then the ones it forgot.
+        skills = ["Git", "JavaScript", "Java", "C", "C++", "React.js", "Docker"]
+        offer = {"title": "Développeur Java", "description": "Du React et du C++, c’est tout."}
+        ordered = browser.eval(options, f"import('/src/cv.js').then(m => m.orderSkills({json.dumps(skills)}, "
+                                        f"['Docker', 'C++', 'Inventée', 'Git', 'Java'], {json.dumps(offer)}))")
+        assert ordered == ["C++", "Java", "React.js", "Docker", "Git", "JavaScript", "C"], ordered
+
+        # The number of skills is a setting: 6 by default, all of them when emptied.
+        assert browser.eval(options, "document.querySelector('#maxSkills').value") == "6", "default number"
+        count = lambda n: browser.eval(options, f"import('/src/cv.js').then(m => m.shownSkills({json.dumps(list('abcdefghi'))}, {n}).length)")
+        assert (count("undefined"), count(2), count(0)) == (6, 2, 9)
+        field = lambda value: browser.eval(options, f"{{ const f = document.querySelector('#maxSkills'); f.value = '{value}';"
+                                                    " f.dispatchEvent(new Event('change')); }")
+        stored = lambda: browser.eval(options, "chrome.storage.local.get('maxSkills').then(r => r.maxSkills)")
+        field("2")
+        browser.wait(lambda: stored() == 2, "number saved")
+        field("")
+        browser.wait(lambda: stored() == 0, "all skills again")
         assert not browser.errors, browser.errors
     finally:
         browser.close()
@@ -492,7 +510,7 @@ def main():
         extension_id = target["url"].split("/")[2]
         worker = browser.attach(target["targetId"])
         browser.eval(worker, FAKE_API)
-        browser.eval(worker, f"chrome.storage.local.set({json.dumps({'profile': PROFILE})})")
+        browser.eval(worker, f"chrome.storage.local.set({json.dumps({'profile': PROFILE, 'maxSkills': 2})})")
 
         # LinkedIn: multi-step application dialog.
         page = check_site(browser, worker, "https://www.linkedin.com/jobs/view/123/", "linkedin")

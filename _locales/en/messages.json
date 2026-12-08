@@ -45,7 +45,7 @@
     "message": "Summary rewritten"
   },
   "changeSkillsRemoved": {
-    "message": "Skills removed: $1"
+    "message": "Skills not shown: $1"
   },
   "changeSkillsReordered": {
     "message": "Skills reordered"
@@ -553,5 +553,14 @@
   },
   "similarResults": {
     "message": "LinkedIn found no exact match and showed similar offers."
+  },
+  "maxSkills": {
+    "message": "Number of skills shown in the CV, most relevant to the offer first"
+  },
+  "allSkills": {
+    "message": "All of them"
+  },
+  "maxSkillsSaved": {
+    "message": "Number of skills saved."
   }
 }
