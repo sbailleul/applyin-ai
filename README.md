@@ -22,7 +22,8 @@ free model served by [LM Studio](https://lmstudio.ai): no API key, no subscripti
   designs.
 - **Assisted application**: contact fields filled, PDF attached. You answer the questions and you
   press send.
-- **Recent jobs**: reads new offers, summarises them and ranks them by match and pay.
+- **Recent jobs**: reads new offers, summarises them and ranks them by match and pay, with the
+  filters of LinkedIn's job search.
 - **Your language**: the interface, verdicts and summaries follow your browser's language (English
   or French).
 

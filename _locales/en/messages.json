@@ -466,5 +466,92 @@
   },
   "opened": {
     "message": "Opened: $1 — $2. Proofread the CV, fill in the form and send."
+  },
+  "filters": {
+    "message": "LinkedIn filters"
+  },
+  "filterEasyApply": {
+    "message": "Easy Apply"
+  },
+  "filterFewApplicants": {
+    "message": "Under 10 applicants"
+  },
+  "filterInNetwork": {
+    "message": "In your network"
+  },
+  "filterVerified": {
+    "message": "Verified"
+  },
+  "filterWorkplace": {
+    "message": "Workplace type"
+  },
+  "workRemote": {
+    "message": "Remote"
+  },
+  "workHybrid": {
+    "message": "Hybrid"
+  },
+  "workOnSite": {
+    "message": "On-site"
+  },
+  "filterExperience": {
+    "message": "Experience level"
+  },
+  "levelEntry": {
+    "message": "Entry level"
+  },
+  "levelExperienced": {
+    "message": "Experienced"
+  },
+  "levelManager": {
+    "message": "Manager"
+  },
+  "levelDirector": {
+    "message": "Director"
+  },
+  "levelExecutive": {
+    "message": "Executive"
+  },
+  "filterJobType": {
+    "message": "Job type"
+  },
+  "typePartTime": {
+    "message": "Part-time"
+  },
+  "typeContract": {
+    "message": "Contract"
+  },
+  "typeInternship": {
+    "message": "Internship"
+  },
+  "typeFullTime": {
+    "message": "Full-time"
+  },
+  "typeVolunteer": {
+    "message": "Volunteer"
+  },
+  "filterCompany": {
+    "message": "Companies (separated by commas)"
+  },
+  "resetFilters": {
+    "message": "Reset filters"
+  },
+  "anyTime": {
+    "message": "Any time"
+  },
+  "month": {
+    "message": "30 days"
+  },
+  "companiesNotFound": {
+    "message": "Company not found on LinkedIn: $1."
+  },
+  "companiesApplied": {
+    "message": "Companies: $1."
+  },
+  "companyFilterFailed": {
+    "message": "Could not set the company filter on LinkedIn: the search was stopped."
+  },
+  "similarResults": {
+    "message": "LinkedIn found no exact match and showed similar offers."
   }
 }

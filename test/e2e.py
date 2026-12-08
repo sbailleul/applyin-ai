@@ -5,7 +5,7 @@
 
 Standard library only (driven through --remote-debugging-pipe). The fake sites are in French.
 """
-import base64, json, os, re, select, shutil, subprocess, sys, tempfile, time
+import base64, json, os, re, select, shutil, subprocess, sys, tempfile, time, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,8 +62,23 @@ def search_page():
              + card(222, "Offre déjà consultée", "Autre SA", "Lyon", "Consulté")
              + card(333, "Offre déjà envoyée", "Autre SA", "Lyon", "Candidature envoyée"))
     second = card(456, "Ingénieur backend", "Salaire SAS", "Lyon", "Publication il y a 5 heures")
-    return ('<!doctype html><meta charset="utf-8"><body><div id="list">' + first + '</div><button id="next">Suivant</button>'
-            f"<script>next.onclick = () => {{ list.innerHTML = {json.dumps(second)}; next.disabled = true; }};</script></body>").encode()
+    # "All filters" panel, with the company picker of the real site.
+    panel = ('<button id="all">Tous les filtres</button><div id="panel" hidden><button id="add">Ajouter une entreprise</button>'
+             '<div id="found"></div><a id="show" href="#">Afficher les résultats</a></div>')
+    script = f"""<script>next.onclick = () => {{ list.innerHTML = {json.dumps(second)}; next.disabled = true; }};
+      all.onclick = () => {{ panel.hidden = false; }};
+      add.onclick = () => {{
+        const input = Object.assign(document.createElement('input'), {{ placeholder: 'Ajouter une entreprise' }});
+        input.oninput = () => {{ found.innerHTML = input.value.toLowerCase().startsWith('salaire')
+          ? '<div role="option">Salaire SAS<br>Logiciels</div>' : '';
+          if (found.firstChild) found.firstChild.onclick = () => {{ found.dataset.picked = '1'; }}; }};
+        add.replaceWith(input);
+      }};
+      show.onclick = (event) => {{ event.preventDefault(); if (!found.dataset.picked) return;
+        history.pushState(null, '', location.pathname + location.search + '&f_C=42');
+        list.innerHTML = {json.dumps(second)}; next.disabled = true; }};</script>"""
+    return ('<!doctype html><meta charset="utf-8"><body>' + panel + '<div id="list">' + first +
+            '</div><button id="next">Suivant</button>' + script + '</body>').encode()
 
 
 def salaried_page():
@@ -92,6 +107,7 @@ class Browser:
         os.close(from_w)
         self.w, self.r, self.buffer, self.next_id, self.replies = to_w, from_r, b"", 0, {}
         self.errors = []
+        self.requested = []
 
     def write(self, method, params=None, session=None):
         self.next_id += 1
@@ -125,6 +141,7 @@ class Browser:
         elif message["method"] == "Fetch.requestPaused":
             params, session = message["params"], message["sessionId"]
             url = params["request"]["url"]
+            self.requested.append(url)
             name = PAGES.get(url)
             body = (FIXTURES / name).read_bytes() if name else b""
             if url.startswith("https://www.linkedin.com/in/"):
@@ -385,6 +402,40 @@ def check_watch(browser, worker, extension_id):
     assert len(browser.eval(worker, "apiCalls")) == before + 1, "score computed again instead of reused"
 
 
+def check_filters(browser, worker, extension_id):
+    """The LinkedIn filters end up in the search address; companies are picked on the page."""
+    browser.eval(worker, "chrome.storage.local.remove(['seen', 'history', 'digest', 'search'])")
+    page = browser.page()
+    browser.call("Page.navigate", {"url": f"chrome-extension://{extension_id}/src/jobs/jobs.html"}, page)
+    browser.wait(lambda: browser.eval(page, "document.querySelectorAll('#filterBoxes input').length === 17"), "filter boxes")
+    tick = lambda name, value: browser.eval(page, f"document.querySelector('#filterBoxes input[name={name}][value=\\'{value}\\']').click()")
+    for name, value in [("toggle", "easyApply"), ("toggle", "verified"), ("workplace", "272001"), ("workplace", "1621001"),
+                        ("experience", "277001"), ("jobType", "272015")]:
+        tick(name, value)
+    browser.eval(page, "document.querySelector('#days').value = '30'; document.querySelector('#companies').value = 'salaire, inconnue';"
+                       "document.querySelector('#filters').dispatchEvent(new Event('input'))")
+    assert browser.eval(page, "document.querySelector('#filterCount').textContent") == "(7)"
+    del browser.requested[:]
+    browser.click(page, "Search")
+    status = lambda: browser.eval(page, "document.querySelector('#status').textContent")
+    browser.wait(lambda: "new offer" in status(), "filtered search", timeout=90)
+    url = next(u for u in browser.requested if "/jobs/search-results/" in u)
+    query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+    assert query == {"keywords": query["keywords"], "f_TPR": "r2592000", "f_AL": "true", "f_VJ": "true",
+                     "f_SAL": "f_SA_id_225001:272001,1621001$f_SA_id_227001:277001$f_SA_id_226001:272015"}, query
+    assert status().startswith("1 new offer(s) out of 1"), status()  # only the filtered list is read
+    assert "Companies: Salaire SAS." in status() and "not found on LinkedIn: inconnue" in status(), status()
+    browser.call("Page.reload", session=page)
+    browser.wait(lambda: browser.eval(page, "document.querySelector('#filterCount')?.textContent") == "(7)", "filters remembered")
+    browser.shot(page, "filters.png")
+
+    # No company found: the search stops instead of reading an unfiltered list.
+    browser.eval(page, "document.querySelector('#companies').value = 'inconnue'")
+    browser.click(page, "Search")
+    browser.wait(lambda: "not found on LinkedIn" in status(), "unknown company", timeout=90)
+    assert "new offer" not in status(), status()
+
+
 def check_french(browser_class):
     """The interface follows the browser language; the CV follows the language of the offer."""
     browser = browser_class("fr_FR")
@@ -546,6 +597,7 @@ def main():
         assert not pages, "reading tab not closed"
 
         check_watch(browser, worker, extension_id)
+        check_filters(browser, worker, extension_id)
 
         assert not browser.errors, browser.errors
         check_french(Browser)

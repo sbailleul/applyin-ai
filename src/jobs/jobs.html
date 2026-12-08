@@ -12,6 +12,10 @@
     button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #2457d6; color: #fff; cursor: pointer; }
     button.link { background: none; color: #2457d6; padding: 0; }
     button:disabled { opacity: .55; cursor: default; }
+    #filters { grid-column: 1 / -1; border: 1px solid #d9dee8; border-radius: 8px; padding: 8px 12px; }
+    #filters summary { cursor: pointer; font-weight: 600; }
+    fieldset { border: 0; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+    legend { font-weight: 600; margin-bottom: 4px; }
     .toolbar { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 16px 0 8px; }
     .toolbar select { display: inline-block; width: auto; }
     article { display: grid; grid-template-columns: 24px 52px 1fr; gap: 10px; border: 1px solid #d9dee8;
@@ -36,8 +40,14 @@
     <label><span data-i18n="site"></span> <select id="site"><option value="linkedin">LinkedIn</option><option value="indeed">Indeed</option></select></label>
     <label><span data-i18n="jobTitle"></span> <input id="keywords" required></label>
     <label><span data-i18n="location"></span> <input id="place"></label>
-    <label><span data-i18n="postedWithin"></span> <select id="days"><option value="1" data-i18n="day"></option><option value="7" data-i18n="week"></option></select></label>
+    <label><span data-i18n="postedWithin"></span> <select id="days"><option value="1" data-i18n="day"></option><option value="7" data-i18n="week"></option><option value="30" data-i18n="month"></option><option value="0" data-i18n="anyTime"></option></select></label>
     <label><span data-i18n="atMost"></span> <select id="max"><option>5</option><option selected>10</option><option>20</option></select></label>
+    <details id="filters">
+      <summary><span data-i18n="filters"></span> <span id="filterCount"></span></summary>
+      <div id="filterBoxes"></div>
+      <label><span data-i18n="filterCompany"></span> <input id="companies"></label>
+      <button class="link" id="resetFilters" type="button" data-i18n="resetFilters"></button>
+    </details>
     <button id="scan" data-i18n="search"></button>
   </form>
   <p class="meta" data-i18n="jobsNotice"></p>

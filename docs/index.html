@@ -113,6 +113,18 @@
       list (three pages at most), opens the offers you have not seen (20 at most) and the local model summarises
       them.</p>
     <img src="images/jobs.png" alt="List of two fictional offers with score, pay and summary">
+    <h3>LinkedIn filters</h3>
+    <p>The filters of LinkedIn's “All filters” panel are available on this page and remembered:</p>
+    <ul>
+      <li>date posted: 24 hours, 7 days, 30 days or any time;</li>
+      <li>Easy Apply, under 10 applicants, in your network, verified;</li>
+      <li>workplace type, experience level and job type;</li>
+      <li>companies, typed by name. The extension picks each one in LinkedIn's own panel and tells you which
+        company it matched; if none is found, the search stops.</li>
+    </ul>
+    <img src="images/filters.png" alt="The recent jobs page with the LinkedIn filters open">
+    <p>The topic suggestions LinkedIn adds for a given search (“Full-stack”, “Fintech”…) and the search radius are
+      not reproduced. With Indeed, only the date applies.</p>
     <ul>
       <li>By default offers are ranked 70% on match and 30% on pay. An offer without a salary is neither favoured
         nor penalised.</li>
@@ -173,6 +185,7 @@
       <tr><td><code>src/background.js</code></td><td>Message handling, storage, cache</td></tr>
       <tr><td><code>src/llm.js</code></td><td>LM Studio calls, prompts and JSON schemas</td></tr>
       <tr><td><code>src/score.js</code>, <code>src/ranking.js</code></td><td>Weighting, pay and ranking</td></tr>
+      <tr><td><code>src/filters.js</code></td><td>LinkedIn filter codes and search addresses</td></tr>
       <tr><td><code>src/cv.js</code>, <code>src/pdf.js</code></td><td>Merge with the profile, own PDF generator</td></tr>
       <tr><td><code>src/content/</code></td><td>Reading offers (<code>extract.js</code>), filling forms
         (<code>apply.js</code>), panel (<code>overlay.js</code>)</td></tr>

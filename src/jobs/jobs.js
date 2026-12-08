@@ -1,4 +1,5 @@
 // Goes through recent offers, summarises the new ones and prepares the chosen applications.
+import { companyNames, GROUPS, searchUrl, TOGGLES } from '../filters.js';
 import { localize, t } from '../i18n.js';
 import { rank, salaryOf } from '../ranking.js';
 import { currentJobTitle, weightedScore } from '../score.js';
@@ -29,15 +30,6 @@ const applied = (item) => history.some((h) => h.key === item.job.key);
 
 // ---- Reading the sites -------------------------------------------------------
 
-function searchUrl({ site, keywords, place, days }) {
-  if (site === 'indeed') {
-    return `https://fr.indeed.com/jobs?${new URLSearchParams({ q: keywords, l: place, sort: 'date', fromage: days })}`;
-  }
-  // LinkedIn's current search ignores the location parameter: the city goes in the keywords.
-  const query = new URLSearchParams({ keywords: `${keywords} ${place}`.trim(), f_TPR: `r${days * 86400}` });
-  return `https://www.linkedin.com/jobs/search-results/?${query}`;
-}
-
 async function poll(tabId, message, accept = Boolean) {
   for (let i = 0; i < 30; i++) {
     await sleep(500);
@@ -48,17 +40,33 @@ async function poll(tabId, message, accept = Boolean) {
   return null;
 }
 
+/** LinkedIn only knows companies by number: its own filter panel is used to pick them. */
+async function filterCompanies(tabId, names) {
+  const ready = await poll(tabId, { type: 'list:read' });
+  const result = ready && await chrome.tabs.sendMessage(tabId, { type: 'list:companies', names }).catch(() => null);
+  if (!result?.added.length) {
+    // Never read a list that ignores the filter.
+    throw new Error(result ? t('companiesNotFound', result.missing.join(', ')) : t('companyFilterFailed'));
+  }
+  return [t('companiesApplied', result.added.join(', ')),
+    result.missing.length ? t('companiesNotFound', result.missing.join(', ')) : ''].filter(Boolean).join(' ');
+}
+
 /** Cards never seen, up to `max`, most recent first. */
 async function findNew(tabId, options, seen) {
   await chrome.tabs.update(tabId, { url: searchUrl(options) });
   const fresh = new Map();
   const listed = new Set();
+  const notes = [];
+  const names = options.site === 'linkedin' ? companyNames(options.companies) : [];
+  if (names.length) notes.push(await filterCompanies(tabId, names));
   for (let page = 0; page < MAX_PAGES; page++) {
     const reply = await poll(tabId, { type: 'list:read' }, (r) => r && (page === 0 || r.cards.some((c) => !listed.has(c.key))));
     if (!reply) {
       if (page === 0) throw new Error(t('listUnreadable'));
       break;
     }
+    if (page === 0 && reply.similar) notes.push(t('similarResults'));
     for (const card of reply.cards) {
       listed.add(card.key);
       const known = seen[card.key] || card.viewed || card.applied
@@ -71,7 +79,7 @@ async function findNew(tabId, options, seen) {
   const ages = [...fresh.values()].map((c) => c.age).filter((a) => a !== null).sort((a, b) => a - b);
   const typical = ages[Math.floor(ages.length / 2)] ?? 0; // age not shown
   const cards = [...fresh.values()].sort((a, b) => (a.age ?? typical) - (b.age ?? typical)).slice(0, options.max);
-  return { cards, listed: listed.size };
+  return { cards, listed: listed.size, notes };
 }
 
 async function readOffers(options) {
@@ -97,7 +105,7 @@ async function readOffers(options) {
   await chrome.tabs.remove(tab.id).catch(() => {});
   await chrome.storage.session.remove('scanTab');
   await chrome.tabs.update(here.id, { active: true });
-  return { read, listed: found.listed, unreadable: found.cards.length - read };
+  return { read, listed: found.listed, unreadable: found.cards.length - read, notes: found.notes };
 }
 
 async function summarize() {
@@ -122,12 +130,11 @@ async function scan(options) {
   try {
     await ask({ type: 'models' }); // no point browsing the site if LM Studio is stopped
     say(t('readingList'));
-    const { read, listed, unreadable } = await readOffers(options);
+    const { read, listed, unreadable, notes } = await readOffers(options);
     render();
     await summarize();
     const failed = unreadable ? ` ${t('unreadableCount', unreadable)}` : '';
-    say(read ? t('newOffers', read, listed) + failed
-      : t('noNewOffer', listed) + failed);
+    say([(read ? t('newOffers', read, listed) : t('noNewOffer', listed)) + failed, ...notes].join(' '));
   } catch (error) {
     await chrome.storage.session.remove('scanTab');
     say(error.message);
@@ -251,12 +258,48 @@ const suggested = currentJobTitle(profile);
 $('keywords').value = (search.keywords !== profile?.headline && search.keywords) || suggested;
 $('place').value = search.place ?? profile?.city ?? '';
 $('days').value = search.days ?? 1;
+
+// ---- LinkedIn filters ---------------------------------------------------------
+
+function checkBox(value, key, checked, name) {
+  const input = el('input', { type: 'checkbox', name, value, checked });
+  return el('label', {}, input, ` ${t(key)}`);
+}
+
+const saved = search.filters ?? {};
+$('filterBoxes').append(
+  el('fieldset', {}, ...TOGGLES.map(([id, , key]) => checkBox(id, key, Boolean(saved[id]), 'toggle'))),
+  ...GROUPS.map(([id, , title, options]) => el('fieldset', {}, el('legend', { textContent: t(title) }),
+    ...options.map(([code, key]) => checkBox(code, key, Boolean(saved[id]?.includes(code)), id)))));
+$('companies').value = search.companies ?? '';
+
+const ticked = (name) => [...document.querySelectorAll(`#filterBoxes input[name="${name}"]:checked`)].map((i) => i.value);
+const readFilters = () => ({
+  ...Object.fromEntries(ticked('toggle').map((id) => [id, true])),
+  ...Object.fromEntries(GROUPS.map(([id]) => [id, ticked(id)]).filter(([, codes]) => codes.length)),
+});
+
+function showFilterCount() {
+  const count = document.querySelectorAll('#filterBoxes input:checked').length + (companyNames($('companies').value).length ? 1 : 0);
+  $('filterCount').textContent = count ? `(${count})` : '';
+}
+$('filters').addEventListener('input', showFilterCount);
+$('resetFilters').addEventListener('click', () => {
+  for (const input of document.querySelectorAll('#filterBoxes input')) input.checked = false;
+  $('companies').value = '';
+  showFilterCount();
+});
+const showFilters = () => { $('filters').hidden = $('site').value !== 'linkedin'; };
+$('site').addEventListener('change', showFilters);
+showFilters();
+showFilterCount();
+
 $('max').value = search.max ?? 10;
 $('search').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (busy) return;
   search = { site: $('site').value, keywords: $('keywords').value.trim(), place: $('place').value.trim(),
-    days: Number($('days').value), max: Number($('max').value) };
+    days: Number($('days').value), max: Number($('max').value), filters: readFilters(), companies: $('companies').value.trim() };
   // The job title is only remembered if edited: otherwise it keeps following the profile.
   await store.set({ search: { ...search, keywords: search.keywords === suggested ? '' : search.keywords } });
   scan(search);

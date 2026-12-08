@@ -466,5 +466,92 @@
   },
   "opened": {
     "message": "Ouverte : $1 — $2. Relisez le CV, remplissez le formulaire et envoyez."
+  },
+  "filters": {
+    "message": "Filtres LinkedIn"
+  },
+  "filterEasyApply": {
+    "message": "Candidature simplifiée"
+  },
+  "filterFewApplicants": {
+    "message": "Moins de 10 candidats"
+  },
+  "filterInNetwork": {
+    "message": "Dans mon réseau"
+  },
+  "filterVerified": {
+    "message": "Vérifié"
+  },
+  "filterWorkplace": {
+    "message": "Type de lieu de travail"
+  },
+  "workRemote": {
+    "message": "À distance"
+  },
+  "workHybrid": {
+    "message": "Hybride"
+  },
+  "workOnSite": {
+    "message": "Sur site"
+  },
+  "filterExperience": {
+    "message": "Niveau d’expérience"
+  },
+  "levelEntry": {
+    "message": "Premier emploi"
+  },
+  "levelExperienced": {
+    "message": "Expérimenté"
+  },
+  "levelManager": {
+    "message": "Manager"
+  },
+  "levelDirector": {
+    "message": "Responsable"
+  },
+  "levelExecutive": {
+    "message": "Cadre supérieur"
+  },
+  "filterJobType": {
+    "message": "Type d’emploi"
+  },
+  "typePartTime": {
+    "message": "Temps partiel"
+  },
+  "typeContract": {
+    "message": "Contrat"
+  },
+  "typeInternship": {
+    "message": "Stage / Alternance"
+  },
+  "typeFullTime": {
+    "message": "Temps plein"
+  },
+  "typeVolunteer": {
+    "message": "Bénévole"
+  },
+  "filterCompany": {
+    "message": "Entreprises (séparées par des virgules)"
+  },
+  "resetFilters": {
+    "message": "Réinitialiser les filtres"
+  },
+  "anyTime": {
+    "message": "Sans limite"
+  },
+  "month": {
+    "message": "30 jours"
+  },
+  "companiesNotFound": {
+    "message": "Entreprise introuvable sur LinkedIn : $1."
+  },
+  "companiesApplied": {
+    "message": "Entreprises : $1."
+  },
+  "companyFilterFailed": {
+    "message": "Impossible d’appliquer le filtre Entreprise sur LinkedIn : recherche arrêtée."
+  },
+  "similarResults": {
+    "message": "LinkedIn n’a pas trouvé de correspondance exacte et a montré des offres proches."
   }
 }

@@ -90,7 +90,9 @@
       await sleep(60);
     }
     const cards = nodes().map(isLinkedIn() ? linkedinCard : indeedCard).filter((c) => c.title);
-    return cards.length ? { cards } : null;
+    const similar = /du mal à trouver des correspondances exactes|trouble finding exact matches|couldn.t find exact matches/i
+      .test(document.body.innerText);
+    return cards.length ? { cards, similar } : null;
   }
 
   function nextPage() {
@@ -102,10 +104,67 @@
     return true;
   }
 
+  const shown = (selector, pattern) => [...document.querySelectorAll(selector)]
+    .find((e) => e.getClientRects().length && pattern.test(e.innerText?.trim() ?? ''));
+
+  async function until(find, tries = 20) {
+    for (let i = 0; i < tries; i++) {
+      const found = find();
+      if (found) return found;
+      await sleep(250);
+    }
+    return null;
+  }
+
+  /** Picks companies in LinkedIn's "All filters" panel, then shows the results. Search filters only. */
+  async function addCompanies(names) {
+    const open = shown('button', /^(tous les filtres|all filters)$/i);
+    if (!open) return null;
+    open.click();
+    const added = [];
+    const missing = [];
+    for (const name of names) {
+      const field = () => document.querySelector('input[placeholder="Ajouter une entreprise"], input[placeholder="Add a company"]');
+      if (!field()) (await until(() => shown('button', /ajouter une entreprise$|add a company$/i)))?.click();
+      const input = await until(field);
+      if (!input) return null;
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, name);
+      input.focus();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await sleep(1200); // suggestions of the previous text must be gone
+      const label = (option) => option.innerText.split('\n')[0].trim();
+      const options = () => [...document.querySelectorAll('[role="option"]')].filter((e) => e.getClientRects().length);
+      const wanted = name.toLowerCase();
+      const option = await until(() => options().find((o) => label(o).toLowerCase() === wanted)
+        ?? options().find((o) => label(o).toLowerCase().startsWith(wanted)));
+      if (!option) {
+        missing.push(name);
+        continue;
+      }
+      added.push(label(option));
+      (option.querySelector('[role="button"]') ?? option).click();
+      await sleep(800);
+    }
+    if (!added.length) return { added, missing };
+    const apply = await until(() => shown('a, button', /^(afficher les résultats|show results)$/i));
+    if (!apply) return null;
+    const ids = () => nodes().map(([id]) => id).join();
+    const before = ids();
+    apply.click();
+    if (!(await until(() => new URL(location.href).searchParams.get('f_C'), 40))) return null;
+    // The list is replaced some time after the address: do not read the unfiltered one.
+    await until(() => ids() !== before, 40);
+    return { added, missing };
+  }
+
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (sender.id !== chrome.runtime.id) return false;
     if (message.type === 'list:read') {
       readList().then(sendResponse);
+      return true;
+    }
+    if (message.type === 'list:companies') {
+      addCompanies(message.names).then(sendResponse, () => sendResponse(null));
       return true;
     }
     if (message.type === 'list:next') sendResponse(nextPage());
