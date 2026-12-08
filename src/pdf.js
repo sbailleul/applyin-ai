@@ -1,4 +1,5 @@
 // Dependency-free PDF generator: A4, standard fonts, selectable text (readable by applicant tracking systems).
+import { linksOf } from './links.js';
 import { logoFor } from './logos.js';
 import { titlesFor } from './titles.js';
 
@@ -210,6 +211,42 @@ function logoFlow(col, skills, style, color) {
   return true;
 }
 
+/** Email, phone and city on one side, links on the other. */
+const contactGroups = (cv) => [
+  [cv.email, cv.phone, cv.city].filter(Boolean).map((label) => ({ label, logo: null })),
+  linksOf(cv),
+];
+
+/** Lays contact items out in rows no wider than `width`. Nothing is ever cut off: a long address wraps. */
+function contactRows(items, { font, size }, width, separator) {
+  const gap = textWidth(separator, font, size);
+  const rows = [];
+  for (const { label, logo } of items) {
+    const lead = logo ? size + 3 : 0;
+    wrap(label, font, size, width - lead).forEach((text, i) => {
+      const part = { text, logo: i ? null : logo, lead, width: lead + textWidth(text, font, size) };
+      const row = rows.at(-1);
+      if (!i && row && row.width + gap + part.width <= width) {
+        row.parts.push(part);
+        row.width += gap + part.width;
+      } else rows.push({ parts: [part], width: part.width });
+    });
+  }
+  return rows;
+}
+
+function drawRow(doc, index, row, x, y, style, separator) {
+  row.parts.forEach((part, i) => {
+    if (i) {
+      doc.text(index, x, y, separator, style);
+      x += textWidth(separator, style.font, style.size);
+    }
+    if (part.logo) doc.logo(index, x, y - style.size * 0.12, style.size, part.logo, style.color);
+    doc.text(index, x + part.lead, y, part.text, style);
+    x += part.width;
+  });
+}
+
 // ---- Classic: serif, centred, plain ---------------------------------
 
 function classic(cv) {
@@ -223,8 +260,11 @@ function classic(cv) {
   col.paragraph(full(cv), { font: 'serif', size: 26, color: ink, align: 'center', leading: 1.2 });
   col.paragraph(cv.headline, { font: 'serif', size: 12.5, color: soft, align: 'center' });
   col.gap(4);
-  col.paragraph(join([cv.email, cv.phone, cv.city], '  |  '), { font: 'serif', size: 9.5, color: soft, align: 'center' });
-  col.paragraph(join([cv.linkedin, cv.website], '  |  '), { font: 'serif', size: 9.5, color: soft, align: 'center' });
+  const contact = { font: 'serif', size: 9.5, color: soft };
+  for (const row of contactGroups(cv).flatMap((items) => contactRows(items, contact, col.width, '  |  '))) {
+    col.gap(13);
+    drawRow(doc, col.index, row, col.x + (col.width - row.width) / 2, col.y, contact, '  |  ');
+  }
 
   const section = (title) => {
     col.ensure(60);
@@ -268,17 +308,20 @@ function modern(cv) {
   const accent = '#1f4fbf';
   const ink = '#1d2433';
   const soft = '#667085';
+  const contact = { font: 'sans', size: 9, color: '#ffffff' };
+  const rows = contactGroups(cv).flatMap((items) => contactRows(items, contact, W - 96, '  ·  '));
+  // The header grows with the contact details.
+  const band = 128 + Math.max(0, rows.length - 2) * 13;
   const doc = new Doc((d, index) => {
-    if (index === 0) d.rect(0, 0, H - 128, W, 128, '#152a5c');
+    if (index === 0) d.rect(0, 0, H - band, W, band, '#152a5c');
     else d.rect(index, 0, H - 8, W, 8, '#152a5c');
   });
 
   doc.text(0, 48, H - 56, full(cv), { font: 'sansBold', size: 26, color: '#ffffff' });
   doc.text(0, 48, H - 78, wrap(cv.headline, 'sans', 12.5, W - 96)[0] ?? '', { size: 12.5, color: '#c9d7ff' });
-  [join([cv.email, cv.phone, cv.city], '  ·  '), join([cv.linkedin, cv.website], '  ·  ')].filter(Boolean)
-    .forEach((line, i) => doc.text(0, 48, H - 102 - i * 13, wrap(line, 'sans', 9, W - 96)[0], { size: 9, color: '#ffffff' }));
+  rows.forEach((row, i) => drawRow(doc, 0, row, 48, H - 102 - i * 13, contact, '  ·  '));
 
-  const col = new Column(doc, 48, W - 96, H - 136);
+  const col = new Column(doc, 48, W - 96, H - band - 8);
   const body = { size: 10, color: ink };
   const section = (title) => {
     col.ensure(62);
@@ -359,8 +402,10 @@ function sidebar(cv) {
   const small = { size: 9, color: ink };
 
   title(side, titles.contact);
-  for (const value of [cv.email, cv.phone, cv.city, cv.linkedin, cv.website].filter(Boolean)) {
-    side.paragraph(value.replace(/^https?:\/\/(www\.)?/, ''), small);
+  for (const { label, logo } of contactGroups(cv).flat()) {
+    side.ensure(small.size * 1.38);
+    if (logo) doc.logo(side.index, side.x, side.y - small.size * 1.5, small.size, logo, accent);
+    side.paragraph(label, { ...small, indent: logo ? 13 : 0 });
     side.gap(3);
   }
   if (has(cv.skills)) {
@@ -416,10 +461,10 @@ function editorial(cv) {
 
   doc.text(0, 48, H - 70, full(cv), { font: 'serifBold', size: 30, color: ink });
   doc.text(0, 48, H - 91, wrap(cv.headline, 'serif', 14, W - 96)[0] ?? '', { font: 'serif', size: 14, color: accent });
-  doc.text(0, 48, H - 111, wrap(join([cv.email, cv.phone, cv.city], '   /   '), 'sans', 9, W - 96)[0] ?? '', { size: 9, color: soft });
-  const links = join([cv.linkedin, cv.website], '   /   ');
-  if (links) doc.text(0, 48, H - 124, wrap(links, 'sans', 9, W - 96)[0], { size: 9, color: soft });
-  col.y = H - 134;
+  const contact = { font: 'sans', size: 9, color: soft };
+  const rows = contactGroups(cv).flatMap((items) => contactRows(items, contact, W - 96, '   /   '));
+  rows.forEach((row, i) => drawRow(doc, 0, row, 48, H - 111 - i * 13, contact, '   /   '));
+  col.y = H - 134 - Math.max(0, rows.length - 2) * 13;
 
   const section = (label) => {
     col.ensure(60);

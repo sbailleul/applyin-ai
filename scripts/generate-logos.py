@@ -33,6 +33,10 @@ NAMES = {
     "sonarqubeserver": "SonarQube", "keycloak": "Keycloak",
 }
 
+# Sites whose logo is put in front of a link (see src/links.js).
+SITES = ("github gitlab bitbucket codeberg linkedin stackoverflow medium devdotto hashnode substack x bluesky mastodon "
+         "youtube instagram facebook behance dribbble codepen npm pypi docker kaggle huggingface leetcode malt").split()
+
 NUMBER = re.compile(r"[\s,]*([+-]?(?:\d*\.\d+|\d+\.?)(?:[eE][+-]?\d+)?)")
 COMMAND = re.compile(r"[\s,]*([MmZzLlHhVvCcSsQqTtAa])")
 FLAG = re.compile(r"[\s,]*([01])")
@@ -151,14 +155,15 @@ def main():
     data = json.loads(Path(sys.argv[1]).read_text())
     plain = lambda name: re.sub(r"[\s.\-]", "", name.lower())
     paths, names = {}, {}
-    for slug, wanted in NAMES.items():
+    for slug in [*NAMES, *SITES]:
+        wanted = NAMES.get(slug, "")
         body = data["icons"].get(slug, {}).get("body", "")
         found = re.findall(r'<path fill="currentColor" d="([MmZzLlHhVvCcSsQqTtAa0-9eE+\-.,\s]+)"\s*/>', body)
         if not found:
             print("no path:", slug)
             continue
         paths[slug] = " ".join(to_pdf(d) for d in found)
-        for name in wanted.split("|"):
+        for name in filter(None, wanted.split("|")):
             names[plain(name)] = slug
     target = Path(__file__).resolve().parent.parent / "src" / "logos.js"
     target.write_text(
@@ -170,7 +175,9 @@ def main():
         "export function logoFor(skill) {\n"
         "  const name = String(skill ?? '').toLowerCase().replace(/[\\s.\\-]/g, '');\n"
         "  return Object.hasOwn(NAMES, name) ? PATHS[NAMES[name]] : null;\n"
-        "}\n")
+        "}\n\n"
+        "/** PDF path of the logo of a site, by Simple Icons name, or null. */\n"
+        "export const siteLogo = (slug) => PATHS[slug] ?? null;\n")
     print(f"{len(paths)} logos, {len(names)} names, {target.stat().st_size // 1024} KB")
 
 

@@ -61,10 +61,20 @@
     return null;
   }
 
+  /** Full addresses behind the links: LinkedIn only shows the domain, and goes through a redirect. */
+  function linksIn(node) {
+    const addresses = [...(node?.querySelectorAll('a[href]') ?? [])].map((a) => {
+      const url = new URL(a.href);
+      return (url.hostname.endsWith('linkedin.com') && url.searchParams.get('url')) || url.href;
+    });
+    return [...new Set(addresses)].filter((address) =>
+      /^https?:/i.test(address) && !/^https?:\/\/([^/]+\.)?linkedin\.com\//i.test(address));
+  }
+
   async function read(kind) {
     if (kind === 'contact') {
       const dialog = await waitFor(() => document.querySelector('dialog[open], [role="dialog"]'));
-      return { text: clean(dialog?.innerText) };
+      return { text: clean(dialog?.innerText), links: linksIn(dialog) };
     }
     if (kind === 'top') {
       // The first heading of the page is the name; its section holds the headline and location.

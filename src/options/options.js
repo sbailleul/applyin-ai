@@ -9,7 +9,7 @@ const $ = (id) => document.getElementById(id);
 const say = (text) => { $('status').textContent = text; };
 
 const EMPTY_PROFILE = {
-  firstName: '', lastName: '', email: '', phone: '', city: '', linkedin: '', website: '', headline: '', summary: '',
+  firstName: '', lastName: '', email: '', phone: '', city: '', linkedin: '', website: '', links: [], headline: '', summary: '',
   skills: [],
   experiences: [{ title: '', company: '', location: '', start: '', end: '', bullets: [] }],
   education: [{ degree: '', school: '', start: '', end: '' }],
@@ -97,8 +97,8 @@ function keepContacts(imported) {
   try {
     current = JSON.parse($('profile').value);
   } catch { /* invalid editor content: nothing to keep */ }
-  for (const field of ['firstName', 'lastName', 'email', 'phone', 'city', 'linkedin', 'website']) {
-    if (!imported[field] && current[field]) imported[field] = current[field];
+  for (const field of ['firstName', 'lastName', 'email', 'phone', 'city', 'linkedin', 'website', 'links']) {
+    if (!imported[field]?.length && current[field]?.length) imported[field] = current[field];
   }
   return imported;
 }

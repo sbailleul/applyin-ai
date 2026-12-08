@@ -19,7 +19,8 @@ free model served by [LM Studio](https://lmstudio.ai): no API key, no subscripti
 - **Match score** on the offer page, with strengths and gaps. Your last three experiences count for
   70%, and you can boost or penalise any experience or skill.
 - **Tailored CV** entirely in the language of the offer, shown in full for you to proofread, in four
-  designs. It shows the skills most relevant to the offer (6 by default).
+  designs. It shows the skills most relevant to the offer (6 by default), and your links in full, with
+  the logo of the sites it recognises (GitHub and others).
 - **Assisted application**: contact fields filled, PDF attached. You answer the questions and you
   press send.
 - **Recent jobs**: reads new offers, summarises them and ranks them by match and pay, with the
@@ -68,6 +69,6 @@ Built and tried with a French LinkedIn account and `google/gemma-4-12b`.
 
 ## Credits and licence
 
-[MIT](LICENSE). Technology logos come from [Simple Icons](https://simpleicons.org) (CC0); the
+[MIT](LICENSE). Technology and site logos come from [Simple Icons](https://simpleicons.org) (CC0); the
 trademarks belong to their owners. LinkedIn and Indeed are trademarks of their respective owners.
 The icon evokes the LinkedIn logo: that mark is not covered by the MIT licence.

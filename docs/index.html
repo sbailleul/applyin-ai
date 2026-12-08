@@ -71,7 +71,8 @@
     <p>Click the extension icon and import your profile in one of two ways:</p>
     <ul>
       <li><strong>LinkedIn address</strong> of your own profile, while signed in. A visible tab reads your
-        sections, then closes. Someone else's profile is refused.</li>
+        sections, then closes. Someone else's profile is refused. The links of your contact details are kept in
+        full, even though LinkedIn only shows their domain.</li>
       <li><strong>Pasted text</strong> of your CV.</li>
     </ul>
     <p>Check the result and press <strong>Save</strong>. This profile is the only source of the generated CVs.
@@ -168,8 +169,9 @@
       similar offers, the page says so. With Indeed, only the date applies.</p>
 
     <h2 id="cv">CV designs</h2>
-    <p>Modern (default), classic, sidebar and editorial. Known technologies get their logo, drawn as vectors; the
-      text stays selectable. The two-column sidebar design is read less well by some recruitment software.</p>
+    <p>Modern (default), classic, sidebar and editorial. Known technologies get their logo, drawn as vectors, and so do
+      links to recognised sites (GitHub, GitLab, LinkedIn, Stack Overflow, Medium and others); the text stays
+      selectable. Links are written in full: <code>website</code> and <code>links</code> in your profile. The two-column sidebar design is read less well by some recruitment software.</p>
     <img src="images/designs.png" alt="The same fictional CV in the four designs">
     <p>Example PDFs: <a href="examples/modern.pdf">modern</a>, <a href="examples/classic.pdf">classic</a>,
       <a href="examples/sidebar.pdf">sidebar</a>, <a href="examples/editorial.pdf">editorial</a>.</p>
@@ -236,6 +238,7 @@
       <tr><td><code>src/score.js</code>, <code>src/ranking.js</code></td><td>Weighting, pay and ranking</td></tr>
       <tr><td><code>src/filters.js</code></td><td>LinkedIn filter codes and search addresses</td></tr>
       <tr><td><code>src/cv.js</code>, <code>src/pdf.js</code></td><td>Merge with the profile, own PDF generator</td></tr>
+      <tr><td><code>src/links.js</code></td><td>Links of the CV and logos of the recognised sites</td></tr>
       <tr><td><code>src/titles.js</code></td><td>CV section titles and dates per language</td></tr>
       <tr><td><code>src/linkedin.js</code></td><td>Profile import</td></tr>
       <tr><td><code>src/content/</code></td><td>Reading offers (<code>extract.js</code>), filling forms

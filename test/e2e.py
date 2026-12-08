@@ -31,7 +31,12 @@ def profile_page(url):
                 '</section><section><h2>Infos</h2><p>MARQUE-INFOS</p></section>'
                 '<section><h2>Activité</h2><p>MARQUE-ACTIVITE</p></section></main>')
     elif path == "overlay/contact-info/":
-        body = '<main></main><dialog open><h2>Coordonnées</h2><p>MARQUE-CONTACT</p></dialog>'
+        # As on LinkedIn: only the domain is shown, the address goes through a redirect.
+        body = ('<main></main><dialog open><h2>Coordonnées</h2><p>MARQUE-CONTACT</p>'
+                '<a href="https://www.linkedin.com/in/camille-exemple/">linkedin.com/in/camille-exemple</a>'
+                '<a href="https://www.linkedin.com/safety/go/?url=https%3A%2F%2Fgithub%2Ecom%2Fcamille-exemple&amp;urlhash=x">github.com</a>'
+                '<a href="https://camille.example.test/portfolio">camille.example.test</a>'
+                '<a href="mailto:camille@example.test">camille@example.test</a></dialog>')
     elif path == "details/skills/":
         # Like LinkedIn: the next batch only arrives when the end of the list is on screen,
         # and a long block of suggestions separates it from the bottom of the page.
@@ -482,6 +487,22 @@ def check_french(browser_class):
                                         f"['Docker', 'C++', 'Inventée', 'Git', 'Java'], {json.dumps(offer)}))")
         assert ordered == ["C++", "Java", "React.js", "Docker", "Git", "JavaScript", "C"], ordered
 
+        # Links: in full in every design, however long, with the logo of the recognised sites.
+        long = "https://www.example.test/" + "portfolio-" * 14 + "FIN"
+        cv = dict(PROFILE, linkedin=ME, website="https://github.com/camille-exemple", links=[long])
+        logos = browser.eval(options, "import('/src/links.js').then(m => ['https://github.com/x', 'camille.github.io',"
+                                      " 'gitlab.com/x', 'https://dev.to/x', 'https://notgithub.com/x', 'example.test']"
+                                      ".map(u => Boolean(m.linkLogo(u))))")
+        assert logos == [True, True, True, True, False, False], logos
+        for design in ["modern", "classic", "sidebar", "editorial"]:
+            pdf = browser.eval(options, f"import('/src/pdf.js').then(m => btoa(m.buildPdf({json.dumps(cv)}, '{design}')))")
+            (OUT / f"links-{design}.pdf").write_bytes(base64.b64decode(pdf))
+            text = subprocess.run(["pdftotext", str(OUT / f"links-{design}.pdf"), "-"], capture_output=True, text=True,
+                                  check=True).stdout
+            joined = "".join(text.split())
+            assert "github.com/camille-exemple" in joined and "FIN" in joined, (design, text)
+            assert joined.count("portfolio-") == 14, (design, text)
+
         # The number of skills is a setting: 6 by default, all of them when emptied.
         assert browser.eval(options, "document.querySelector('#maxSkills').value") == "6", "default number"
         count = lambda n: browser.eval(options, f"import('/src/cv.js').then(m => m.shownSkills({json.dumps(list('abcdefghi'))}, {n}).length)")
@@ -610,7 +631,9 @@ def main():
                      "MARQUE-CONTACT"]:
             assert mark in sent, f"{mark} missing: " + sent[sent.find("## Skills"):][:400]
         assert not any(m in sent for m in ["MARQUE-TIERS", "MARQUE-ACTIVITE", "MARQUE-PIED"]), "off-topic text sent"
-        assert ME in browser.eval(options, "document.querySelector('#profile').value")
+        imported = json.loads(browser.eval(options, "document.querySelector('#profile').value"))
+        assert imported["linkedin"] == ME and imported["website"] == "https://github.com/camille-exemple", imported
+        assert imported["links"] == ["https://camille.example.test/portfolio"], imported["links"]
         pages = [t for t in browser.call("Target.getTargets")["targetInfos"] if "/in/" in t["url"]]
         assert not pages, "reading tab not closed"
 

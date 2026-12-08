@@ -47,16 +47,18 @@ export async function readProfile(input, returnTabId) {
   const tab = await chrome.tabs.create({ url: 'about:blank', active: true });
   try {
     const parts = [];
+    let links = [];
     for (const [kind, path, title] of SECTIONS) {
       const page = await readPage(tab.id, base + path, kind);
       if (kind === 'top') {
         if (!page?.text) throw new Error(t('profileUnreadable'));
         if (!page.own) throw new Error(t('notYourProfile'));
       }
+      if (kind === 'contact') links = page?.links ?? [];
       // A section missing from the profile is simply skipped.
       if (page?.text) parts.push(`## ${title}\n${page.text}`);
     }
-    return { url: base, text: parts.join('\n\n').slice(0, 40000) };
+    return { url: base, text: parts.join('\n\n').slice(0, 40000), links };
   } finally {
     await chrome.tabs.remove(tab.id).catch(() => {});
     if (returnTabId !== undefined) await chrome.tabs.update(returnTabId, { active: true }).catch(() => {});

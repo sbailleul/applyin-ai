@@ -1,6 +1,7 @@
 // Merges the model's proposal into the profile, then renders the PDF.
 import { buildPdf } from './pdf.js';
 import { t } from './i18n.js';
+import { linksOf } from './links.js';
 import { localizeDate, titlesFor } from './titles.js';
 
 /** Whether the offer names a skill: "React.js" is found as "React", "Java" is not found in "JavaScript". */
@@ -121,7 +122,7 @@ export function cvBlocks(cv) {
     { type: 'name', text: `${cv.firstName ?? ''} ${cv.lastName ?? ''}`.trim() },
     { type: 'headline', text: cv.headline },
     { type: 'contact', text: [cv.email, cv.phone, cv.city].filter(Boolean).join('  •  ') },
-    { type: 'contact', text: [cv.linkedin, cv.website].filter(Boolean).join('  •  ') },
+    { type: 'contact', text: linksOf(cv).map((link) => link.label).join('  •  ') },
   ];
   const section = (title, content) => {
     if (content.length) blocks.push({ type: 'section', text: title }, ...content);

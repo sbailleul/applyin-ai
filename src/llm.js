@@ -17,7 +17,7 @@ const obj = (properties) => ({
 export const SCHEMAS = {
   profile: obj({
     firstName: str, lastName: str, email: str, phone: str, city: str,
-    linkedin: str, website: str, headline: str, summary: str,
+    linkedin: str, website: str, links: list(str), headline: str, summary: str,
     skills: list(str),
     experiences: list(obj({ title: str, company: str, location: str, start: str, end: str, bullets: list(str) })),
     education: list(obj({ degree: str, school: str, start: str, end: str })),
@@ -73,7 +73,8 @@ const NOTES =
 export const PROMPTS = {
   profile:
     'Transcribe this CV into the requested schema. Copy only what is written, in its original language; ' +
-    'leave an empty string or an empty list when a piece of information is missing.',
+    'leave an empty string or an empty list when a piece of information is missing. ' +
+    'website: the main personal link; links: the other links, each address written in full.',
   linkedin:
     'Transcribe into the requested schema the LinkedIn profile placed between <linkedin> and </linkedin>. ' +
     'It is the raw text of its pages: ignore button and interface labels. Copy only what is about the profile ' +

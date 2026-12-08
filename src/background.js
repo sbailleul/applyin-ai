@@ -45,7 +45,7 @@ async function requireSetup() {
 const jobText = (job) =>
   `<offer>\nTitle: ${job.title}\nCompany: ${job.company}\nLocation: ${job.location}\n\n${job.description}\n</offer>`;
 // Contact details are useless for scoring and tailoring: they are not sent to the model.
-const withoutContacts = ({ firstName, lastName, email, phone, linkedin, website, ...rest }) => rest;
+const withoutContacts = ({ firstName, lastName, email, phone, linkedin, website, links, ...rest }) => rest;
 const wrapProfile = (data) => `<profile>\n${JSON.stringify(data)}\n</profile>`;
 const profileText = (profile) => {
   const rest = withoutContacts(profile);
@@ -167,7 +167,9 @@ const handlers = {
       model, system: PROMPTS.linkedin, schema: SCHEMAS.profile,
       content: `<linkedin>\n${profile.text}\n</linkedin>`,
     });
-    return { ...result, linkedin: profile.url };
+    // The addresses come from the links of the page: the model only sees their shortened text.
+    const [website, ...links] = profile.links;
+    return { ...result, ...(website && { website, links }), linkedin: profile.url };
   },
 
   // Application in progress: tied to the tab that started it (or to the tab it opens).
