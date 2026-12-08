@@ -1,0 +1,470 @@
+{
+  "extDescription": {
+    "message": "Match score, tailored CV and assisted applications on LinkedIn and Indeed, with a local AI model."
+  },
+  "actionTitle": {
+    "message": "ApplyIn AI — recent jobs"
+  },
+  "locale": {
+    "message": "en"
+  },
+  "modelLanguage": {
+    "message": "English"
+  },
+  "fillProfileFirst": {
+    "message": "Fill in your profile first."
+  },
+  "serverDown": {
+    "message": "LM Studio is not responding. Start its local server (Developer tab, or: lms server start)."
+  },
+  "noModel": {
+    "message": "No text model in LM Studio: download one (Discover tab)."
+  },
+  "incompleteAnswer": {
+    "message": "Incomplete answer from the model (text too long?), try again."
+  },
+  "unreadableAnswer": {
+    "message": "Unreadable answer from the model, try again or pick another model."
+  },
+  "expectedAddress": {
+    "message": "Expected address: https://www.linkedin.com/in/your-name"
+  },
+  "profileUnreadable": {
+    "message": "Could not read the profile. Check the address and that you are signed in to LinkedIn."
+  },
+  "notYourProfile": {
+    "message": "This page is not your profile, or you are not signed in to LinkedIn."
+  },
+  "extensionUnavailable": {
+    "message": "Extension unavailable, reload the page."
+  },
+  "changeHeadline": {
+    "message": "Headline: “$1”"
+  },
+  "changeSummary": {
+    "message": "Summary rewritten"
+  },
+  "changeSkillsRemoved": {
+    "message": "Skills removed: $1"
+  },
+  "changeSkillsReordered": {
+    "message": "Skills reordered"
+  },
+  "changeBulletsReordered": {
+    "message": "Bullets reordered: $1"
+  },
+  "changeBulletsReworded": {
+    "message": "Bullets reworded: $1"
+  },
+  "changeTranslated": {
+    "message": "Translated: $1 → $2"
+  },
+  "changeNone": {
+    "message": "No change: this CV is your profile as is."
+  },
+  "part_recent": {
+    "message": "Last 3 experiences"
+  },
+  "part_skills": {
+    "message": "Skills"
+  },
+  "part_older": {
+    "message": "Older experiences"
+  },
+  "part_education": {
+    "message": "Education and languages"
+  },
+  "boostStrongPenalty": {
+    "message": "Strong penalty (−30)"
+  },
+  "boostPenalty": {
+    "message": "Penalty (−15)"
+  },
+  "boostNormal": {
+    "message": "Normal"
+  },
+  "boostBoosted": {
+    "message": "Boosted"
+  },
+  "boostStrong": {
+    "message": "Strongly boosted"
+  },
+  "labelBoosted": {
+    "message": "Boosted: $1"
+  },
+  "labelPenalty": {
+    "message": "Penalty: $1"
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "linePoints": {
+    "message": "$1: −$2 points"
+  },
+  "lineRating": {
+    "message": "$1: $2/100 (weight $3%)"
+  },
+  "strengths": {
+    "message": "Strengths"
+  },
+  "gaps": {
+    "message": "Gaps"
+  },
+  "tailorAndApply": {
+    "message": "Tailor my CV and apply"
+  },
+  "computingScore": {
+    "message": "Computing the score…"
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "tailoring": {
+    "message": "Tailoring the CV…"
+  },
+  "changes": {
+    "message": "Changes"
+  },
+  "proofread": {
+    "message": "CV that will be sent: proofread it"
+  },
+  "downloadPdf": {
+    "message": "Download the PDF"
+  },
+  "approveCv": {
+    "message": "Approve this CV and fill in the application"
+  },
+  "offerChanged": {
+    "message": "The displayed offer has changed: go back to the one this CV is for."
+  },
+  "noBuiltInApply": {
+    "message": "This offer has no built-in application: the tailored CV was downloaded, attach it on the employer’s site."
+  },
+  "downloadAgain": {
+    "message": "Download again"
+  },
+  "openingApplication": {
+    "message": "Opening the application…"
+  },
+  "applicationClosed": {
+    "message": "Application window closed. Reopen it to resume."
+  },
+  "applicationFor": {
+    "message": "Application: $1 — $2"
+  },
+  "stopFilling": {
+    "message": "Stop filling in"
+  },
+  "fillingStopped": {
+    "message": "Filling stopped."
+  },
+  "cvAttached": {
+    "message": "Tailored CV attached. Check that it is selected."
+  },
+  "cvNotAttached": {
+    "message": "Tailored CV not attached or selected yet: it will be at the CV step (if needed, pick it in the list)."
+  },
+  "answerQuestions": {
+    "message": "Answer the questions and move through the form."
+  },
+  "cvNotSelected": {
+    "message": "The tailored CV is not selected. Go back to the CV step before sending."
+  },
+  "followTicked": {
+    "message": "“Follow the company” is ticked: untick it in the window if you do not want that."
+  },
+  "sendApplication": {
+    "message": "Send the application"
+  },
+  "sendingRequested": {
+    "message": "Sending requested. Check the confirmation shown by the site."
+  },
+  "backToJobs": {
+    "message": "Back to my jobs"
+  },
+  "addProfile": {
+    "message": "Add your profile to get a score."
+  },
+  "openProfile": {
+    "message": "Open my profile"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "computeScore": {
+    "message": "Compute the score"
+  },
+  "optionsTitle": {
+    "message": "ApplyIn AI — My profile"
+  },
+  "myProfile": {
+    "message": "My profile"
+  },
+  "seeJobs": {
+    "message": "See recent jobs →"
+  },
+  "modelHeading": {
+    "message": "1. Local model with LM Studio (free, nothing leaves your machine)"
+  },
+  "lookingForServer": {
+    "message": "Looking for LM Studio…"
+  },
+  "setupServer": {
+    "message": "Setting up LM Studio"
+  },
+  "setupDownload": {
+    "message": "In Discover, download a text model (9 to 12 billion parameters on a 16 GB graphics card)."
+  },
+  "setupAmd": {
+    "message": "With an AMD card, pick the Vulkan engine in Runtime."
+  },
+  "setupStart": {
+    "message": "In Developer, start the server (port 1234). Leave CORS disabled: the extension does not need it."
+  },
+  "model": {
+    "message": "Model"
+  },
+  "autoScore": {
+    "message": "Compute the score as soon as an offer opens"
+  },
+  "importHeading": {
+    "message": "2. Import my CV"
+  },
+  "linkedinAddress": {
+    "message": "Address of my own LinkedIn profile"
+  },
+  "linkedinPlaceholder": {
+    "message": "https://www.linkedin.com/in/your-name"
+  },
+  "linkedinNotice": {
+    "message": "A tab opens, goes through your sections then closes (about a minute, do not leave it). You must be signed in to LinkedIn. LinkedIn forbids automated reading of its pages: if in doubt, prefer pasting the text."
+  },
+  "importLinkedIn": {
+    "message": "Import from LinkedIn"
+  },
+  "pasteCv": {
+    "message": "Or the text of my CV (copied from the document)"
+  },
+  "importText": {
+    "message": "Import this text"
+  },
+  "checkHeading": {
+    "message": "3. Check my profile"
+  },
+  "checkNotice": {
+    "message": "This information is the only source of the generated CVs. Fix it before saving."
+  },
+  "designHeading": {
+    "message": "4. CV design"
+  },
+  "designNotice": {
+    "message": "Applied to the next tailored CV. “Sidebar” has two columns: some recruitment software reads this layout less well."
+  },
+  "preview": {
+    "message": "Preview the PDF with my profile"
+  },
+  "design_modern": {
+    "message": "Modern — blue header, skills as tags"
+  },
+  "design_classic": {
+    "message": "Classic — serif, black and white"
+  },
+  "design_sidebar": {
+    "message": "Sidebar — green side band"
+  },
+  "design_editorial": {
+    "message": "Editorial — headings in the margin, terracotta"
+  },
+  "weightsHeading": {
+    "message": "5. Weight of my experiences and skills"
+  },
+  "weightsBoost": {
+    "message": "Boosted: the item counts on its own, about 20% of the score (33% if strongly boosted) when it is the only one. Offers asking for it go up, the others go down."
+  },
+  "weightsPenalty": {
+    "message": "Penalty: offers related to it lose up to 15 or 30 points, to push away what you no longer want to do."
+  },
+  "experiences": {
+    "message": "Experiences"
+  },
+  "skills": {
+    "message": "Skills"
+  },
+  "resetWeights": {
+    "message": "Reset everything to “Normal”"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "sentApplications": {
+    "message": "Applications sent"
+  },
+  "serverOk": {
+    "message": "LM Studio is responding: $1 text model(s)."
+  },
+  "serverEmpty": {
+    "message": "LM Studio is responding, but no text model is downloaded."
+  },
+  "invalidJson": {
+    "message": "Profile not saved, invalid JSON: $1"
+  },
+  "requiredFields": {
+    "message": "Profile not saved: first name, last name and email are required."
+  },
+  "mustBeList": {
+    "message": "Profile not saved: “$1” must be a list."
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "readingLinkedIn": {
+    "message": "Reading the LinkedIn profile…"
+  },
+  "profileImported": {
+    "message": "Profile imported: check it (the phone number is often missing) then save."
+  },
+  "importFailed": {
+    "message": "Import failed: $1"
+  },
+  "readingCv": {
+    "message": "The local model is reading the CV…"
+  },
+  "textTooShort": {
+    "message": "Text too short: paste the whole content of your CV."
+  },
+  "cvImported": {
+    "message": "CV imported: check the profile then save."
+  },
+  "designSaved": {
+    "message": "Design saved."
+  },
+  "previewFailed": {
+    "message": "Preview failed, invalid JSON: $1"
+  },
+  "weightSaved": {
+    "message": "Weight saved."
+  },
+  "saveProfileFirst": {
+    "message": "Save your profile first."
+  },
+  "weightsReset": {
+    "message": "All weights are back to “Normal”."
+  },
+  "jobsTitle": {
+    "message": "ApplyIn AI — Recent jobs"
+  },
+  "recentJobs": {
+    "message": "Recent jobs"
+  },
+  "settingsLink": {
+    "message": "My profile and settings"
+  },
+  "site": {
+    "message": "Site"
+  },
+  "jobTitle": {
+    "message": "Job title"
+  },
+  "location": {
+    "message": "Location"
+  },
+  "postedWithin": {
+    "message": "Posted in the last"
+  },
+  "day": {
+    "message": "24 hours"
+  },
+  "week": {
+    "message": "7 days"
+  },
+  "atMost": {
+    "message": "At most"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "jobsNotice": {
+    "message": "A tab opens and reads the offers one by one: do not leave it. These sites forbid automated reading of their pages; keep to occasional searches. The offers read will show as “viewed” on the site."
+  },
+  "sortBy": {
+    "message": "Sort by"
+  },
+  "sortBoth": {
+    "message": "match and pay"
+  },
+  "sortScore": {
+    "message": "match"
+  },
+  "sortSalary": {
+    "message": "pay"
+  },
+  "clearList": {
+    "message": "Clear the list"
+  },
+  "applySelection": {
+    "message": "Apply to the selection"
+  },
+  "applySelectionCount": {
+    "message": "Apply to the selection ($1)"
+  },
+  "nextApplication": {
+    "message": "Next application ($1 left)"
+  },
+  "unavailable": {
+    "message": "Extension unavailable."
+  },
+  "listUnreadable": {
+    "message": "Could not read the list: the tab stays open, check your sign-in or the verification the site asks for."
+  },
+  "readingOffers": {
+    "message": "Reading offers: $1 / $2…"
+  },
+  "summarising": {
+    "message": "Summary and score: $1 / $2…"
+  },
+  "readingList": {
+    "message": "Reading the list…"
+  },
+  "unreadableCount": {
+    "message": "$1 unreadable."
+  },
+  "newOffers": {
+    "message": "$1 new offer(s) out of $2 listed."
+  },
+  "noNewOffer": {
+    "message": "No new offer among the $1 listed."
+  },
+  "minutesAgo": {
+    "message": "$1 min ago"
+  },
+  "hoursAgo": {
+    "message": "$1 h ago"
+  },
+  "daysAgo": {
+    "message": "$1 d ago"
+  },
+  "noPay": {
+    "message": "Pay not stated"
+  },
+  "payPerYear": {
+    "message": "≈ $1 k€ / year (“$2”)"
+  },
+  "selectOffer": {
+    "message": "Select $1"
+  },
+  "gapsList": {
+    "message": "Gaps: $1"
+  },
+  "applicationSent": {
+    "message": "Application sent"
+  },
+  "easyApply": {
+    "message": "Easy apply"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "opened": {
+    "message": "Opened: $1 — $2. Proofread the CV, fill in the form and send."
+  }
+}

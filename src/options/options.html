@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="optionsTitle"></title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #1d2433; }
+    section { border: 1px solid #d9dee8; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    h2 { font-size: 15px; margin: 0 0 10px; }
+    label { display: block; margin: 8px 0; }
+    input:not([type=checkbox]):not([type=radio]), select, textarea { display: block; width: 100%; box-sizing: border-box;
+      padding: 7px 9px; border: 1px solid #c9d0dd; border-radius: 6px; font: inherit; }
+    pre { background: #f5f6f9; padding: 8px 10px; border-radius: 6px; overflow: auto; }
+    textarea { min-height: 360px; font: 12px/1.5 ui-monospace, monospace; }
+    button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #2457d6; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    #designs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    #designs img { display: block; width: 100%; border: 1px solid #c9d0dd; }
+    #designs label { margin: 0; }
+    #boostExperiences label, #boostSkills label { display: grid; grid-template-columns: 1fr 190px; gap: 8px; align-items: center; margin: 4px 0; }
+    #boostSkills { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; margin-bottom: 12px; }
+    #status { position: sticky; bottom: 0; background: #fff; padding: 8px 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1 data-i18n="myProfile"></h1>
+  <p><a href="../jobs/jobs.html" data-i18n="seeJobs"></a></p>
+
+  <section>
+    <h2 data-i18n="modelHeading"></h2>
+    <p id="server" data-i18n="lookingForServer"></p>
+    <details>
+      <summary data-i18n="setupServer"></summary>
+      <ol>
+        <li data-i18n="setupDownload"></li>
+        <li data-i18n="setupAmd"></li>
+        <li data-i18n="setupStart"></li>
+      </ol>
+    </details>
+    <label><span data-i18n="model"></span> <select id="model"></select></label>
+    <label><input id="autoScore" type="checkbox"> <span data-i18n="autoScore"></span></label>
+  </section>
+
+  <section>
+    <h2 data-i18n="importHeading"></h2>
+    <label><span data-i18n="linkedinAddress"></span>
+      <input id="linkedinUrl" type="url" data-i18n-placeholder="linkedinPlaceholder">
+    </label>
+    <p data-i18n="linkedinNotice"></p>
+    <button id="importLinkedIn" data-i18n="importLinkedIn"></button>
+    <label style="margin-top:16px"><span data-i18n="pasteCv"></span> <textarea id="cvText" style="min-height:90px"></textarea></label>
+    <button id="importText" data-i18n="importText"></button>
+  </section>
+
+  <section>
+    <h2 data-i18n="checkHeading"></h2>
+    <p data-i18n="checkNotice"></p>
+    <textarea id="profile" spellcheck="false"></textarea>
+  </section>
+
+  <section>
+    <h2 data-i18n="designHeading"></h2>
+    <p data-i18n="designNotice"></p>
+    <div id="designs"></div>
+    <button id="preview" type="button" data-i18n="preview"></button>
+  </section>
+
+  <section>
+    <h2 data-i18n="weightsHeading"></h2>
+    <p data-i18n="weightsBoost"></p>
+    <p data-i18n="weightsPenalty"></p>
+    <h4 data-i18n="experiences"></h4>
+    <div id="boostExperiences"></div>
+    <h4 data-i18n="skills"></h4>
+    <div id="boostSkills"></div>
+    <button id="resetBoosts" type="button" data-i18n="resetWeights"></button>
+  </section>
+
+  <button id="save" data-i18n="save"></button>
+
+  <section style="margin-top:16px">
+    <h2 data-i18n="sentApplications"></h2>
+    <ul id="history"></ul>
+  </section>
+
+  <div id="status" role="status"></div>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

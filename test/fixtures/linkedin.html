@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Développeur Rust | Exemple SA | LinkedIn</title></head>
+<body style="font-family:sans-serif">
+  <!-- Fake page with the structure of the signed-in LinkedIn interface (French, December 2026):
+       no usable class names, title in the tab, description under a heading. -->
+  <main>
+    <div>
+      <a href="https://www.linkedin.com/company/exemple/">Exemple SA</a>
+      <div>Développeur Rust</div>
+      <div>Lyon, France · Republication il y a 5 jours · Plus de 100 candidatures</div>
+      <button id="apply">Candidature simplifiée</button>
+    </div>
+    <div>
+      <div><h2>À propos de l’offre d’emploi</h2></div>
+      <div data-testid="expandable-text-box">Nous recherchons une personne pour développer des services en Rust avec
+        PostgreSQL et Kubernetes. Vous concevrez des API, écrirez des tests et participerez à la revue de code.</div>
+    </div>
+    <div>
+      <h2>À propos de l’entreprise</h2>
+      <div data-testid="expandable-text-box">PRESENTATION-ENTREPRISE qui ne fait pas partie de l'offre.</div>
+    </div>
+  </main>
+
+  <dialog id="modal" style="width:420px;overflow:hidden">
+    <h2>Postuler chez Exemple SA</h2>
+    <div id="s1">
+      <label>Prénom <input id="first"></label><br>
+      <label>Nom <input id="last"></label><br>
+      <label>Adresse e-mail <input id="mail" type="email"></label><br>
+      <label>Code pays <select><option>France (+33)</option></select></label><br>
+      <label>Numéro de téléphone portable <input id="phone" type="tel"></label><br>
+      <label>Prétentions salariales <input id="salary"></label><br>
+      <button id="to2">Suivant</button>
+    </div>
+  </dialog>
+
+  <template id="t2">
+    <div>
+      <div id="list"><label><input type="radio" name="cv" aria-label="CV_ancien_2020.pdf" checked> CV_ancien_2020.pdf</label></div>
+      <button type="button" id="import">Importer le CV</button>
+      <div><label for="cover">Lettre de motivation (PDF)</label><input id="cover" type="file" accept=".pdf"></div>
+      <button id="to3">Suivant</button>
+    </div>
+  </template>
+  <template id="t3">
+    <div>
+      <div id="reviewcv"></div>
+      <label><input type="checkbox" id="follow" aria-label="Suivez Exemple SA pour vous tenir informé(e)" checked> Suivez Exemple SA</label>
+      <button id="back">Retour</button><button id="send">Envoyer la candidature</button>
+    </div>
+  </template>
+
+  <script>
+    // Like LinkedIn, each step replaces the previous one in the document.
+    const step = (id) => modal.querySelector('h2 + div').replaceWith(document.getElementById(id).content.cloneNode(true).firstElementChild);
+    let uploaded = null;
+    function cvStep() {
+      step('t2');
+      if (uploaded) addCv(uploaded.name, uploaded.selected);
+      cover.onchange = () => { document.body.dataset.letter = '1'; };
+      document.getElementById('import').onclick = () => {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.onchange = () => {
+          const file = input.files[0];
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.body.dataset.pdf = reader.result.split(',')[1];
+            document.body.dataset.cv = file.name;
+            uploaded = { name: file.name, selected: true };
+            addCv(file.name, true);
+          };
+          reader.readAsDataURL(file);
+        };
+        document.body.append(input);
+        // If the extension did not block this click, a file chooser would open.
+        input.addEventListener('click', (e) => setTimeout(() => { if (!e.defaultPrevented) document.body.dataset.picker = '1'; }));
+        input.click();
+      };
+      to3.onclick = () => {
+        if (uploaded) uploaded.selected = modal.querySelector(`[aria-label="${uploaded.name}"]`).checked;
+        reviewStep(modal.querySelector('[name="cv"]:checked').getAttribute('aria-label'));
+      };
+    }
+    function addCv(name, selected) {
+      const label = document.createElement('label');
+      const radio = Object.assign(document.createElement('input'), { type: 'radio', name: 'cv' });
+      radio.setAttribute('aria-label', name);
+      label.append(radio, name);
+      list.append(label);
+      if (selected) radio.checked = true;
+    }
+    function reviewStep(name) {
+      step('t3');
+      reviewcv.textContent = name;
+      back.onclick = cvStep;
+      send.onclick = () => { document.body.dataset.sent = '1'; };
+    }
+    apply.onclick = () => { modal.showModal(); };
+    to2.onclick = cvStep;
+  </script>
+</body></html>

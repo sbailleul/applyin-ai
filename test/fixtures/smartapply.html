@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Candidature</title></head>
+<body style="font-family:sans-serif">
+  <label>E-mail <input name="email" type="email"></label>
+  <div><label for="resume">Télécharger votre CV</label><input id="resume" type="file"></div>
+  <button>Déposer ma candidature</button>
+  <script>resume.onchange = () => { document.body.dataset.cv = resume.files[0].name; };</script>
+</body></html>

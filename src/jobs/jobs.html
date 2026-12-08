@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="jobsTitle"></title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 780px; margin: 24px auto 90px; padding: 0 16px; color: #1d2433; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; align-items: end; }
+    label { display: block; }
+    input:not([type=checkbox]), select { display: block; width: 100%; box-sizing: border-box; padding: 7px 9px;
+      border: 1px solid #c9d0dd; border-radius: 6px; font: inherit; background: #fff; }
+    button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 0; background: #2457d6; color: #fff; cursor: pointer; }
+    button.link { background: none; color: #2457d6; padding: 0; }
+    button:disabled { opacity: .55; cursor: default; }
+    .toolbar { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 16px 0 8px; }
+    .toolbar select { display: inline-block; width: auto; }
+    article { display: grid; grid-template-columns: 24px 52px 1fr; gap: 10px; border: 1px solid #d9dee8;
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .score { font-size: 22px; font-weight: 700; text-align: center; }
+    h3 { margin: 0; font-size: 15px; }
+    p { margin: 4px 0; }
+    .meta { color: #5b6477; }
+    .salary { font-weight: 600; color: #1f8a4c; }
+    .error { color: #b3261e; }
+    .badge { background: #e8eefc; color: #173a8f; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+    #status { font-weight: 600; min-height: 21px; }
+    #bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #d9dee8;
+      padding: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <h1 data-i18n="recentJobs"></h1>
+  <p><button class="link" id="settings" type="button" data-i18n="settingsLink"></button></p>
+
+  <form id="search">
+    <label><span data-i18n="site"></span> <select id="site"><option value="linkedin">LinkedIn</option><option value="indeed">Indeed</option></select></label>
+    <label><span data-i18n="jobTitle"></span> <input id="keywords" required></label>
+    <label><span data-i18n="location"></span> <input id="place"></label>
+    <label><span data-i18n="postedWithin"></span> <select id="days"><option value="1" data-i18n="day"></option><option value="7" data-i18n="week"></option></select></label>
+    <label><span data-i18n="atMost"></span> <select id="max"><option>5</option><option selected>10</option><option>20</option></select></label>
+    <button id="scan" data-i18n="search"></button>
+  </form>
+  <p class="meta" data-i18n="jobsNotice"></p>
+  <div id="status" role="status"></div>
+
+  <div class="toolbar">
+    <label><span data-i18n="sortBy"></span>
+      <select id="sort">
+        <option value="both" data-i18n="sortBoth"></option>
+        <option value="score" data-i18n="sortScore"></option>
+        <option value="salary" data-i18n="sortSalary"></option>
+      </select>
+    </label>
+    <button class="link" id="clear" type="button" data-i18n="clearList"></button>
+  </div>
+  <div id="offers"></div>
+
+  <div id="bar"><button id="apply" disabled data-i18n="applySelection"></button></div>
+  <script src="jobs.js" type="module"></script>
+</body>
+</html>

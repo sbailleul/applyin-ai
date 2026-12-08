@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ApplyIn AI — documentation</title>
+  <meta name="description" content="Chrome extension that scores job offers and tailors your CV with a local AI model.">
+  <link rel="icon" href="images/icon.svg">
+  <style>
+    :root { --bg: #fff; --fg: #1d2433; --soft: #5b6477; --line: #d9dee8; --box: #f5f6f9; --accent: #5b3fd6; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #14151b; --fg: #e7e8ee; --soft: #a3a8b8; --line: #2e313d; --box: #1d1f28; --accent: #a996ff; }
+    }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 system-ui, sans-serif; }
+    main, header, footer { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+    header { padding-top: 40px; }
+    header img { width: 80px; height: 80px; }
+    h1 { margin: 8px 0 0; font-size: 34px; }
+    h2 { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+    a { color: var(--accent); }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; }
+    main img { display: block; max-width: 100%; height: auto; margin: 16px 0; border: 1px solid var(--line); border-radius: 10px; }
+    code, pre { background: var(--box); border-radius: 6px; font-size: .9em; }
+    code { padding: 1px 5px; }
+    pre { padding: 12px 14px; overflow: auto; } pre code { padding: 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .note { background: var(--box); border-left: 4px solid #ff8a1f; padding: 10px 16px; border-radius: 6px; }
+    footer { margin-top: 48px; padding-bottom: 40px; color: var(--soft); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="images/icon.svg" alt="">
+    <h1>ApplyIn AI</h1>
+    <p>Score job offers on LinkedIn and Indeed, tailor your CV to each one and fill in the application,
+      with an AI model that runs on your own machine.</p>
+    <p><a href="https://github.com/sbailleul/applyin-ai">Source code on GitHub</a></p>
+    <nav>
+      <a href="#install">Install</a><a href="#profile">Your profile</a><a href="#apply">Apply</a>
+      <a href="#score">Score</a><a href="#jobs">Recent jobs</a><a href="#cv">CV designs</a><a href="#languages">Languages</a>
+      <a href="#privacy">Privacy</a><a href="#limits">Limits</a><a href="#dev">Development</a>
+    </nav>
+  </header>
+
+  <main>
+    <p class="note">ApplyIn AI is not affiliated with, or endorsed by, LinkedIn or Indeed. Both sites forbid
+      extensions that read or automate their pages: using this one may get your account restricted.</p>
+    <img src="images/panel-score.png" alt="A fictional job offer with the ApplyIn AI panel showing a score of 95, strengths and gaps">
+
+    <h2 id="install">Install</h2>
+    <p>You need Chrome 120 or later and <a href="https://lmstudio.ai">LM Studio</a>. Nothing else.</p>
+    <ol>
+      <li>Get the code:
+        <pre><code>git clone https://github.com/sbailleul/applyin-ai.git</code></pre></li>
+      <li>Open <code>chrome://extensions</code>, turn on <strong>Developer mode</strong>, choose
+        <strong>Load unpacked</strong> and select the folder.</li>
+      <li>In LM Studio, <em>Discover</em> tab, download a text model (9 to 12 billion parameters on a 16 GB
+        graphics card). With an AMD card, pick the Vulkan engine under <em>Runtime</em>.</li>
+      <li>Start the server from the <em>Developer</em> tab, or:
+        <pre><code>lms server start</code></pre>
+        It listens on <code>127.0.0.1:1234</code>. Leave CORS disabled.</li>
+    </ol>
+    <p>Tried with <code>google/gemma-4-12b</code> on a Radeon RX 9070: about 10 s for a score and 20 s for a
+      tailored CV.</p>
+
+    <h2 id="profile">Your profile</h2>
+    <p>Click the extension icon and import your profile in one of two ways:</p>
+    <ul>
+      <li><strong>LinkedIn address</strong> of your own profile, while signed in. A visible tab reads your
+        sections, then closes. Someone else's profile is refused.</li>
+      <li><strong>Pasted text</strong> of your CV.</li>
+    </ul>
+    <p>Check the result and press <strong>Save</strong>. This profile is the only source of the generated CVs.
+      The phone number is often missing from an import.</p>
+
+    <h2 id="apply">Apply to an offer</h2>
+    <ol>
+      <li>Open an offer: the panel shows the score, strengths and gaps.</li>
+      <li><strong>Tailor my CV and apply</strong>: the whole tailored CV is shown for you to proofread.</li>
+      <li><strong>Approve this CV</strong>: the application opens, empty contact fields are filled and the PDF is
+        attached. Screening questions and “Next” buttons are yours.</li>
+      <li>At the last step, <strong>Send the application</strong> sends it. Nothing is sent without that click.</li>
+    </ol>
+    <p>When an offer sends you to the employer's site, the PDF is downloaded instead.</p>
+    <img src="images/panel-cv.png" alt="The panel listing the changes made to the CV, followed by its text">
+    <p><strong>What may change in the CV:</strong> the headline, the summary, the experience bullets and the order
+      of skills. Name, employers, job titles, dates and education come from your profile, and a skill that is not
+      in your profile is discarded. When the offer is in another language, the CV is also
+      <a href="#languages">translated</a>. Reworded text still needs proofreading: a model can exaggerate.</p>
+
+    <h2 id="score">How the score works</h2>
+    <p>The model rates parts of your profile separately; the code does the weighting.</p>
+    <table>
+      <tr><th>Part</th><th>Weight</th></tr>
+      <tr><td>Last three experiences (sorted by date)</td><td>70%</td></tr>
+      <tr><td>Skills: share of the skills the offer asks for that are in your list</td><td>20%</td></tr>
+      <tr><td>Older experiences</td><td>5%</td></tr>
+      <tr><td>Education and languages</td><td>5%</td></tr>
+    </table>
+    <p>An empty part does not count, and the others share its weight. In the settings, every experience and
+      skill can also be:</p>
+    <ul>
+      <li><strong>Boosted</strong> or <strong>strongly boosted</strong>: it counts on its own, about 20% or 33% of
+        the score when it is the only one.</li>
+      <li><strong>Penalised</strong>: an offer related to it loses up to 15 or 30 points.</li>
+    </ul>
+    <img src="images/weights.png" alt="Settings with one weight selector per experience and per skill">
+
+    <h2 id="jobs">Recent jobs</h2>
+    <p>Once your profile is saved, the extension icon opens this page. The job title is pre-filled with your most
+      recent position. Pick the site, location and period, then <strong>Search</strong>: a tab goes through the
+      list (three pages at most), opens the offers you have not seen (20 at most) and the local model summarises
+      them.</p>
+    <img src="images/jobs.png" alt="List of two fictional offers with score, pay and summary">
+    <ul>
+      <li>By default offers are ranked 70% on match and 30% on pay. An offer without a salary is neither favoured
+        nor penalised.</li>
+      <li>Pay comes from the site's card or from a passage of the offer quoted word for word. Monthly, daily and
+        hourly amounts are roughly converted to a year.</li>
+      <li><strong>Apply to the selection</strong> opens the ticked offers one at a time and tailors the CV.
+        Proofreading, the employer's questions and sending stay yours.</li>
+    </ul>
+
+    <h2 id="cv">CV designs</h2>
+    <p>Modern (default), classic, sidebar and editorial. Known technologies get their logo, drawn as vectors; the
+      text stays selectable. The two-column sidebar design is read less well by some recruitment software.</p>
+    <img src="images/designs.png" alt="The same fictional CV in the four designs">
+    <p>Example PDFs: <a href="examples/modern.pdf">modern</a>, <a href="examples/classic.pdf">classic</a>,
+      <a href="examples/sidebar.pdf">sidebar</a>, <a href="examples/editorial.pdf">editorial</a>.</p>
+
+    <h2 id="languages">Languages</h2>
+    <h3>Interface</h3>
+    <p>The panel, the extension pages, the verdicts and the summaries follow the language of your browser:
+      English or French (English for any other language). Adding a language means adding one file under
+      <code>_locales/</code>.</p>
+    <h3>CV</h3>
+    <p>The CV follows the language of the targeted offer, whatever your interface language: English, French,
+      German, Spanish, Italian, Dutch or Portuguese (English for any other).</p>
+    <ul>
+      <li>Section titles, month names and “present” are written by the code.</li>
+      <li>When the offer's language differs from your profile's, a second pass of the model translates job titles,
+        bullets, degrees, spoken languages and skills. This takes a little longer.</li>
+      <li>Your name, employers, schools, places and years are never sent to translation.</li>
+      <li>Every translated title, degree, language and skill is listed under “Changes” for you to check.</li>
+    </ul>
+
+    <h2 id="privacy">Privacy</h2>
+    <ul>
+      <li>Your profile stays in the extension's local storage (not encrypted), out of reach of web pages.</li>
+      <li>The profile and the offers are sent only to LM Studio, on <code>127.0.0.1</code>. Contact details are
+        removed before scoring and tailoring.</li>
+      <li>No server, no account, no analytics.</li>
+    </ul>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>LinkedIn and Indeed forbid automated reading of their pages. Keep to occasional searches. Offers read by
+        the extension show as viewed on the site.</li>
+      <li>A local model is less reliable than a large online one: treat scores as approximate.</li>
+      <li>Checked on the real LinkedIn site (French interface, December 2026), read only: offers, result lists and
+        the pages of an Easy Apply form. <strong>Not checked on the real sites</strong>: uploading the CV, sending
+        an application, and anything on Indeed.</li>
+      <li>Job site labels are recognised in French and English only. Pay is read in euros only. Indeed searches use
+        <code>fr.indeed.com</code>.</li>
+      <li>Sites change their HTML often, which can break the reading.</li>
+    </ul>
+
+    <h2 id="dev">Development</h2>
+    <p>Plain JavaScript, no build step, no npm.</p>
+    <table>
+      <tr><th>Path</th><th>Role</th></tr>
+      <tr><td><code>src/background.js</code></td><td>Message handling, storage, cache</td></tr>
+      <tr><td><code>src/llm.js</code></td><td>LM Studio calls, prompts and JSON schemas</td></tr>
+      <tr><td><code>src/score.js</code>, <code>src/ranking.js</code></td><td>Weighting, pay and ranking</td></tr>
+      <tr><td><code>src/cv.js</code>, <code>src/pdf.js</code></td><td>Merge with the profile, own PDF generator</td></tr>
+      <tr><td><code>src/content/</code></td><td>Reading offers (<code>extract.js</code>), filling forms
+        (<code>apply.js</code>), panel (<code>overlay.js</code>)</td></tr>
+      <tr><td><code>src/jobs/</code>, <code>src/options/</code></td><td>Extension pages</td></tr>
+      <tr><td><code>_locales/</code></td><td>Interface texts, one file per language</td></tr>
+      <tr><td><code>scripts/generate-logos.py</code></td><td>Rebuilds <code>src/logos.js</code> from the Simple
+        Icons set</td></tr>
+    </table>
+    <p>The end-to-end test drives a real Chromium against fake French job pages and a fake LM Studio:</p>
+    <pre><code>python3 test/e2e.py</code></pre>
+  </main>
+
+  <footer>
+    <p>MIT licence. Technology logos from <a href="https://simpleicons.org">Simple Icons</a> (CC0); trademarks
+      belong to their owners. Screenshots use fictional data.</p>
+  </footer>
+</body>
+</html>
