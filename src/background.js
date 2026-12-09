@@ -163,10 +163,13 @@ const handlers = {
     const { model } = await settings();
     await listModels(); // no point reading the profile if LM Studio is stopped
     const profile = await readProfile(url, sender.tab?.id);
-    const result = await askModel({
-      model, system: PROMPTS.linkedin, schema: SCHEMAS.profile,
-      content: `<linkedin>\n${profile.text}\n</linkedin>`,
+    const transcribe = (text, schema) => askModel({
+      model, system: PROMPTS.linkedin, schema, content: `<linkedin>\n${text}\n</linkedin>`,
     });
+    // Experience goes alone: in the middle of the whole profile, the model drops positions.
+    const { experiences } = profile.experience
+      ? await transcribe(profile.experience, SCHEMAS.profile) : { experiences: [] };
+    const result = { ...await transcribe(profile.text, SCHEMAS.profileWithoutExperience), experiences };
     // The addresses come from the links of the page: the model only sees their shortened text.
     const [website, ...links] = profile.links;
     return { ...result, ...(website && { website, links }), linkedin: profile.url };

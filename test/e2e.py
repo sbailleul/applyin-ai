@@ -625,12 +625,16 @@ def main():
         before = len(browser.eval(worker, "apiCalls"))
         assert "Profile imported" in import_linkedin("linkedin.com/in/camille-exemple?trk=x"), status()
         calls = browser.eval(worker, "apiCalls")
-        assert len(calls) == before + 1
-        sent = calls[-1]["body"]["messages"][1]["content"]
-        for mark in ["MARQUE-INFOS", "MARQUE-experience", "SUITE-experience", "SUITE-skills", "MARQUE-languages",
-                     "MARQUE-CONTACT"]:
+        # Experience is transcribed on its own, then the rest of the profile.
+        assert len(calls) == before + 2
+        experience, sent = (call["body"]["messages"][1]["content"] for call in calls[-2:])
+        assert "MARQUE-experience" in experience and "SUITE-experience" in experience, experience[:400]
+        assert "MARQUE-skills" not in experience and "MARQUE-experience" not in sent, "sections mixed"
+        assert "experiences" not in calls[-1]["body"]["response_format"]["json_schema"]["schema"]["properties"]
+        sent_all = experience + sent
+        for mark in ["MARQUE-INFOS", "SUITE-skills", "MARQUE-languages", "MARQUE-CONTACT"]:
             assert mark in sent, f"{mark} missing: " + sent[sent.find("## Skills"):][:400]
-        assert not any(m in sent for m in ["MARQUE-TIERS", "MARQUE-ACTIVITE", "MARQUE-PIED"]), "off-topic text sent"
+        assert not any(m in sent_all for m in ["MARQUE-TIERS", "MARQUE-ACTIVITE", "MARQUE-PIED"]), "off-topic text sent"
         imported = json.loads(browser.eval(options, "document.querySelector('#profile').value"))
         assert imported["linkedin"] == ME and imported["website"] == "https://github.com/camille-exemple", imported
         assert imported["links"] == ["https://camille.example.test/portfolio"], imported["links"]

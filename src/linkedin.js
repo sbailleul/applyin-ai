@@ -41,13 +41,17 @@ async function readPage(tabId, url, kind) {
   return null;
 }
 
-/** Returns the profile text. `returnTabId` gets the focus back at the end. */
+/**
+ * Returns the profile text, experience apart from the other sections. `returnTabId` gets the focus back
+ * at the end.
+ */
 export async function readProfile(input, returnTabId) {
   const base = profileUrl(input);
   const tab = await chrome.tabs.create({ url: 'about:blank', active: true });
   try {
     const parts = [];
     let links = [];
+    let experience = '';
     for (const [kind, path, title] of SECTIONS) {
       const page = await readPage(tab.id, base + path, kind);
       if (kind === 'top') {
@@ -56,9 +60,12 @@ export async function readProfile(input, returnTabId) {
       }
       if (kind === 'contact') links = page?.links ?? [];
       // A section missing from the profile is simply skipped.
-      if (page?.text) parts.push(`## ${title}\n${page.text}`);
+      if (!page?.text) continue;
+      const part = `## ${title}\n${page.text}`;
+      if (title === 'Experience') experience = part.slice(0, 40000);
+      else parts.push(part);
     }
-    return { url: base, text: parts.join('\n\n').slice(0, 40000), links };
+    return { url: base, experience, text: parts.join('\n\n').slice(0, 40000), links };
   } finally {
     await chrome.tabs.remove(tab.id).catch(() => {});
     if (returnTabId !== undefined) await chrome.tabs.update(returnTabId, { active: true }).catch(() => {});

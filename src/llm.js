@@ -70,6 +70,9 @@ const NOTES =
   'Use 0 for an empty part. experienceNotes: for each experience, its id and how much it alone proves ' +
   'the requirements of the offer (note from 0 to 100). ';
 
+const { experiences, ...otherFields } = SCHEMAS.profile.properties;
+SCHEMAS.profileWithoutExperience = obj(otherFields);
+
 export const PROMPTS = {
   profile:
     'Transcribe this CV into the requested schema. Copy only what is written, in its original language; ' +
