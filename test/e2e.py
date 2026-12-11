@@ -287,7 +287,7 @@ globalThis.fetch = async (url, init) => {
       salaryQuote: paid ? '55 000 € à 65 000 €' : '900 000 € par an', scoreRecent: paid ? 60 : 90, skillNeeds: needs(paid ? 10 : 9), experienceNotes: [{ id: 0, note: paid ? 100 : 0 }], scoreOlder: 0, scoreEducation: paid ? 60 : 90,
       verdict: 'Correct.', matched: [], missing: [] }
     : wanted.scoreRecent ? { scoreRecent: 90, skillNeeds: needs(6), experienceNotes: [{ id: 0, note: 40 }], scoreOlder: 0, scoreEducation: 50, verdict: 'Bonne correspondance.', matched: ['Rust'], missing: ['Kubernetes'] }
-    : wanted.headline && !wanted.firstName ? { language: 'fr', profileLanguage: 'fr', headline: 'Développeuse Rust', summary: 'Cinq ans de Rust en production.',
+    : wanted.headline && !wanted.firstName ? { hiddenSkills: wanted.hiddenSkills && body.messages[1].content.includes('sans Docker') ? ['Docker'] : [], hiddenExperiences: [], language: 'fr', profileLanguage: 'fr', headline: 'Développeuse Rust', summary: 'Cinq ans de Rust en production.',
         skills: ['PostgreSQL', 'Rust', 'Kubernetes'], experiences: [{ id: 0, bullets: ['API Rust'] }] }
     : %s;
   const json = JSON.stringify(out);
@@ -609,6 +609,31 @@ def main():
                      "text import")
         assert "MARQUE-CV" in browser.eval(worker, "apiCalls.at(-1).body.messages[1].content")
         browser.shot(options, "options.png")
+
+        # A CV from a description alone, with no job offer.
+        def generate(prompt):
+            browser.eval(options, f"document.querySelector('#cvPrompt').value = {json.dumps(prompt)};"
+                                  "document.querySelector('#status').textContent = '';")
+            browser.click(options, "Generate the CV")
+            return browser.wait(lambda: browser.eval(options, "(s => /ready|Could not/.test(s) && s)"
+                                                              "(document.querySelector('#status').textContent)"), prompt)
+
+        assert "Describe the CV" in generate("   ")
+        assert "CV ready" in generate("CV orienté Rust, sans Docker")
+        sent = browser.eval(worker, "apiCalls.at(-1).body.messages[1].content")
+        assert "<request>\nCV orienté Rust, sans Docker\n</request>" in sent and "<offer>" not in sent, sent[-300:]
+        assert "camille@" not in sent, "contact details sent to the model"
+        shown = browser.eval(options, "document.querySelector('#generatedText').textContent")
+        changes = browser.eval(options, "document.querySelector('#generatedChanges').textContent")
+        assert "API Rust" in shown and "Docker" not in shown and "Docker" in changes, (shown, changes)
+        assert browser.eval(options, "(a => a.download.endsWith('.pdf') && a.href.startsWith('blob:'))"
+                                     "(document.querySelector('#downloadCv'))")
+        browser.shot(options, "prompt-cv.png")
+        left_out = browser.eval(options, "import('/src/cv.js').then(m => { const p = " + json.dumps(PROFILE) + ";"
+                                "const cv = m.mergeTailored(p, {language: 'en', skills: [], experiences: [],"
+                                " hiddenExperiences: [0]}, {}, 6);"
+                                "return [cv.experiences.length, p.experiences.length, m.describeChanges(p, cv, [0])]; })")
+        assert left_out[0] == left_out[1] - 1 and "Experiences not shown" in " ".join(left_out[2]), left_out
 
         # Import from the LinkedIn profile address.
         browser.call("Target.setAutoAttach", {"autoAttach": True, "waitForDebuggerOnStart": True, "flatten": True})

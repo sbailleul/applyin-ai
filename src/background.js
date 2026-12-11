@@ -147,6 +147,20 @@ const handlers = {
     return { ...renderCv(cv, design), changes: describeChanges(profile, cv) };
   },
 
+  // A CV with no job offer: the user describes what they want.
+  async promptCv({ prompt }) {
+    const { model, profile, design, maxSkills } = await requireSetup();
+    const request = String(prompt ?? '').trim().slice(0, 4000);
+    if (!request) throw new Error(t('promptEmpty'));
+    const answer = await askModel({
+      model, system: PROMPTS.fromPrompt, schema: SCHEMAS.fromPrompt,
+      content: `${profileText(profile)}\n\n<request>\n${request}\n</request>`,
+    });
+    let cv = mergeTailored(profile, answer, { description: request }, maxSkills);
+    if (answer.language !== answer.profileLanguage) cv = await translate(model, cv);
+    return { ...renderCv(cv, design), changes: describeChanges(profile, cv, answer.hiddenExperiences) };
+  },
+
   async models() {
     return listModels();
   },
@@ -225,8 +239,8 @@ async function findPending(sender) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   const handler = handlers[message?.type];
   if (sender.id !== chrome.runtime.id || !handler) return false;
-  // Profile imports and digests are reserved to extension pages.
-  if (/^(import|digest|seen)/.test(message.type) && !sender.url?.startsWith(chrome.runtime.getURL(''))) return false;
+  // Profile imports, digests and CVs from a prompt are reserved to extension pages.
+  if (/^(import|digest|seen|promptCv)/.test(message.type) && !sender.url?.startsWith(chrome.runtime.getURL(''))) return false;
   handler(message, sender).then(
     (data) => sendResponse({ ok: true, data }),
     (error) => sendResponse({ ok: false, error: error.message }),

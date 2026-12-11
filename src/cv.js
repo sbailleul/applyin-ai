@@ -37,21 +37,26 @@ export const shownSkills = (skills = [], count = DEFAULT_MAX_SKILLS) => (count >
 
 /**
  * The model only provides rewording and an order for the skills. Identity, employers, job titles,
- * dates and education always come from the profile, and no unknown skill is accepted.
+ * dates and education always come from the profile, and no unknown skill is accepted. Skills and
+ * experiences can only be left out when the user asked for it.
  */
 export function mergeTailored(profile, tailored, offer, maxSkills) {
   const rewritten = new Map(tailored.experiences.map((e) => [e.id, e.bullets]));
+  const key = (skill) => skill.trim().toLowerCase();
+  const hiddenSkills = new Set((tailored.hiddenSkills ?? []).map(key));
+  const skills = (profile.skills ?? []).filter((skill) => !hiddenSkills.has(key(skill)));
+  const hidden = new Set(tailored.hiddenExperiences ?? []);
   return {
     ...profile,
     language: tailored.language,
     headline: tailored.headline || profile.headline,
     summary: tailored.summary || profile.summary,
-    skills: shownSkills(orderSkills(profile.skills ?? [], tailored.skills, offer), maxSkills),
-    // Every experience is kept, in the original order.
+    skills: shownSkills(orderSkills(skills, tailored.skills, offer), maxSkills),
+    // In the original order.
     experiences: (profile.experiences ?? []).map((exp, id) => ({
       ...exp,
       bullets: rewritten.get(id)?.length ? rewritten.get(id) : exp.bullets,
-    })),
+    })).filter((_, id) => !hidden.has(id)),
   };
 }
 
@@ -92,7 +97,7 @@ export function translateCv(cv, translations) {
 }
 
 /** What actually changed, computed by comparing both CVs: the model's word is not taken for it. */
-export function describeChanges(before, after) {
+export function describeChanges(before, after, hiddenExperiences = []) {
   const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   const changes = [];
   if (!same(before.headline, after.headline)) changes.push(t('changeHeadline', after.headline));
@@ -103,12 +108,15 @@ export function describeChanges(before, after) {
   if (removed.length) changes.push(t('changeSkillsRemoved', removed.join(', ')));
   const kept = (before.skills ?? []).filter((s) => !removed.includes(s));
   if (!same(kept, skills)) changes.push(t('changeSkillsReordered'));
-  (before.experiences ?? []).forEach((exp, i) => {
+  const name = (exp) => [exp.title, exp.company].filter(Boolean).join(' — ');
+  const left = (before.experiences ?? []).filter((_, id) => !hiddenExperiences.includes(id));
+  const dropped = (before.experiences ?? []).filter((_, id) => hiddenExperiences.includes(id));
+  if (dropped.length) changes.push(t('changeExperiencesRemoved', dropped.map(name).join(', ')));
+  left.forEach((exp, i) => {
     const bullets = after.experiences[i].bullets;
     if (same(exp.bullets, bullets)) return;
     const reordered = same([...(exp.bullets ?? [])].sort(), [...(bullets ?? [])].sort());
-    const name = [exp.title, exp.company].filter(Boolean).join(' — ');
-    changes.push(t(reordered ? 'changeBulletsReordered' : 'changeBulletsReworded', name));
+    changes.push(t(reordered ? 'changeBulletsReordered' : 'changeBulletsReworded', name(exp)));
   });
   for (const [from, to] of after.translated ?? []) changes.push(t('changeTranslated', from, to));
   return changes.length ? changes : [t('changeNone')];

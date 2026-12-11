@@ -21,6 +21,8 @@ free model served by [LM Studio](https://lmstudio.ai): no API key, no subscripti
 - **Tailored CV** entirely in the language of the offer, shown in full for you to proofread, in four
   designs. It shows the skills most relevant to the offer (6 by default), and your links in full, with
   the logo of the sites it recognises (GitHub and others).
+- **CV without an offer**: describe the CV you want (position, language, what to put forward or leave
+  out) and download it as a PDF.
 - **Assisted application**: contact fields filled, PDF attached. You answer the questions and you
   press send.
 - **Recent jobs**: reads new offers, summarises them and ranks them by match and pay, with the

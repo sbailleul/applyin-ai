@@ -562,5 +562,38 @@
   },
   "maxSkillsSaved": {
     "message": "Number of skills saved."
+  },
+  "promptCvHeading": {
+    "message": "CV from a description"
+  },
+  "promptCvNotice": {
+    "message": "No job offer needed: say what CV you want. It is built from your saved profile, and nothing is invented."
+  },
+  "promptCvLabel": {
+    "message": "What you want"
+  },
+  "promptCvPlaceholder": {
+    "message": "A frontend developer CV in English that puts React forward, without my student jobs"
+  },
+  "generateCv": {
+    "message": "Generate the CV"
+  },
+  "generatingCv": {
+    "message": "Writing the CV… this can take several minutes with a local model."
+  },
+  "cvGenerated": {
+    "message": "CV ready: proofread it, then download it."
+  },
+  "generationFailed": {
+    "message": "Could not generate the CV: $1"
+  },
+  "promptEmpty": {
+    "message": "Describe the CV you want first."
+  },
+  "promptCvChanges": {
+    "message": "Changes from your profile"
+  },
+  "changeExperiencesRemoved": {
+    "message": "Experiences not shown: $1"
   }
 }

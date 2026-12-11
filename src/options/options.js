@@ -156,6 +156,30 @@ $('preview').addEventListener('click', () => {
   window.open(URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })));
 });
 
+$('generateCv').addEventListener('click', async () => {
+  await saveSettings();
+  $('generateCv').disabled = true;
+  $('generated').hidden = true;
+  say(t('generatingCv'));
+  try {
+    const cv = await ask({ type: 'promptCv', prompt: $('cvPrompt').value });
+    const bytes = Uint8Array.from(atob(cv.pdfBase64), (c) => c.charCodeAt(0));
+    URL.revokeObjectURL($('downloadCv').href);
+    Object.assign($('downloadCv'), {
+      href: URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })), download: cv.fileName,
+    });
+    $('generatedChanges').replaceChildren(...cv.changes.map((change) =>
+      Object.assign(document.createElement('li'), { textContent: change })));
+    $('generatedText').textContent = cv.text;
+    $('generated').hidden = false;
+    say(t('cvGenerated'));
+  } catch (error) {
+    say(t('generationFailed', error.message));
+  } finally {
+    $('generateCv').disabled = false;
+  }
+});
+
 let boosts = stored.boosts ?? {};
 let savedProfile = stored.profile;
 

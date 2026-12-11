@@ -69,6 +69,21 @@
   </section>
 
   <section>
+    <h2 data-i18n="promptCvHeading"></h2>
+    <p data-i18n="promptCvNotice"></p>
+    <label><span data-i18n="promptCvLabel"></span>
+      <textarea id="cvPrompt" maxlength="4000" style="min-height:70px; font:inherit" data-i18n-placeholder="promptCvPlaceholder"></textarea>
+    </label>
+    <button id="generateCv" type="button" data-i18n="generateCv"></button>
+    <div id="generated" hidden>
+      <h4 data-i18n="promptCvChanges"></h4>
+      <ul id="generatedChanges"></ul>
+      <pre id="generatedText" style="white-space:pre-wrap; max-height:420px"></pre>
+      <a id="downloadCv" data-i18n="downloadPdf"></a>
+    </div>
+  </section>
+
+  <section>
     <h2 data-i18n="weightsHeading"></h2>
     <p data-i18n="weightsBoost"></p>
     <p data-i18n="weightsPenalty"></p>

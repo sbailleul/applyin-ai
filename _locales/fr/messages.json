@@ -562,5 +562,38 @@
   },
   "maxSkillsSaved": {
     "message": "Nombre de compétences enregistré."
+  },
+  "promptCvHeading": {
+    "message": "CV à partir d’une description"
+  },
+  "promptCvNotice": {
+    "message": "Pas besoin d’offre : décrivez le CV voulu. Il est construit à partir de votre profil enregistré, sans rien inventer."
+  },
+  "promptCvLabel": {
+    "message": "Votre demande"
+  },
+  "promptCvPlaceholder": {
+    "message": "Un CV de développeur front-end en anglais qui met React en avant, sans mes jobs étudiants"
+  },
+  "generateCv": {
+    "message": "Générer le CV"
+  },
+  "generatingCv": {
+    "message": "Rédaction du CV… cela peut prendre plusieurs minutes avec un modèle local."
+  },
+  "cvGenerated": {
+    "message": "CV prêt : relisez-le, puis téléchargez-le."
+  },
+  "generationFailed": {
+    "message": "Impossible de générer le CV : $1"
+  },
+  "promptEmpty": {
+    "message": "Décrivez d’abord le CV voulu."
+  },
+  "promptCvChanges": {
+    "message": "Changements par rapport à votre profil"
+  },
+  "changeExperiencesRemoved": {
+    "message": "Expériences non affichées : $1"
   }
 }
