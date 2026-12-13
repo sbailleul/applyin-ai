@@ -41,7 +41,7 @@
     <label><span data-i18n="jobTitle"></span> <input id="keywords" required></label>
     <label><span data-i18n="location"></span> <input id="place"></label>
     <label><span data-i18n="postedWithin"></span> <select id="days"><option value="1" data-i18n="day"></option><option value="7" data-i18n="week"></option><option value="30" data-i18n="month"></option><option value="0" data-i18n="anyTime"></option></select></label>
-    <label><span data-i18n="atMost"></span> <select id="max"><option>5</option><option selected>10</option><option>20</option></select></label>
+    <label><span data-i18n="atMost"></span> <input id="max" type="number" min="1" step="1" value="20"></label>
     <details id="filters">
       <summary><span data-i18n="filters"></span> <span id="filterCount"></span></summary>
       <div id="filterBoxes"></div>

@@ -344,6 +344,8 @@ def check_watch(browser, worker, extension_id):
     assert got == ["Développeur .NET / Angular", "développement", "Data Engineer"], got
     assert browser.eval(page, "document.querySelector('#keywords').value") == \
         browser.eval(page, "chrome.storage.local.get('profile').then(r => r.profile.experiences[0].title)"), "current job title"
+    # The number of offers is free, 20 by default.
+    assert browser.eval(page, "(i => [i.type, i.value])(document.querySelector('#max'))") == ["number", "20"]
     status = lambda: browser.eval(page, "document.querySelector('#status').textContent")
     offers = lambda: browser.eval(page, "[...document.querySelectorAll('article')].map(a => a.innerText)")
     browser.click(page, "Search")

@@ -9,7 +9,9 @@ localize();
 const $ = (id) => document.getElementById(id);
 const say = (text) => { $('status').textContent = text; };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const MAX_PAGES = 3;
+// The number of offers is free; this only keeps a search from paging through LinkedIn endlessly.
+const MAX_PAGES = 10;
+const DEFAULT_MAX = 20;
 
 const store = chrome.storage.local;
 let { digest = [], search = {}, profile, sort = 'both' } = await store.get(['digest', 'search', 'profile', 'sort']);
@@ -294,12 +296,12 @@ $('site').addEventListener('change', showFilters);
 showFilters();
 showFilterCount();
 
-$('max').value = search.max ?? 10;
+$('max').value = search.max ?? DEFAULT_MAX;
 $('search').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (busy) return;
   search = { site: $('site').value, keywords: $('keywords').value.trim(), place: $('place').value.trim(),
-    days: Number($('days').value), max: Number($('max').value), filters: readFilters(), companies: $('companies').value.trim() };
+    days: Number($('days').value), max: Math.max(1, Math.floor(Number($('max').value)) || DEFAULT_MAX), filters: readFilters(), companies: $('companies').value.trim() };
   // The job title is only remembered if edited: otherwise it keeps following the profile.
   await store.set({ search: { ...search, keywords: search.keywords === suggested ? '' : search.keywords } });
   scan(search);
